@@ -1,11 +1,19 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 
+//Como he dicho en el otro archivo lo importamos
+import { TarjetaHeroe } from "./TarjetaHeroe";
+
 export function App() {
   const [heroes, setHeroes] = useState<Heroe[]>([]);
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
   const [intento, setIntento] = useState(0);
+  //Creamo un estado de para guarda los heroes seleccionadaos
+  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
+    null,
+  );
+
   useEffect(() => {
     const controller = new AbortController();
     setCargando(true);
@@ -31,11 +39,16 @@ export function App() {
       });
     return () => controller.abort();
   }, [intento]);
+
+  // Función que recibe y almacena el héroe seleccionado
+  function reclutarHeroe(heroe: Heroe) {
+    setHeroeSeleccionado(heroe);
+  }
   return (
     <main>
       <header>
         <p>RETO 04 / MI LABORATORIO</p>
-        <h1>NEXO</h1>
+        <h1>NEXO - Reto 4</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
       {cargando ? (
@@ -48,39 +61,28 @@ export function App() {
       ) : (
         <>
           <h2>{heroes.length} héroes disponibles</h2>
+        {/*Para mostrar que funciona utilziamos un opererador ternario que nos permite ver
+        si el Heroe seleccionado es el que estamos dandole en el boton de seleccionar*/}
+          <p>
+            Heroe Seleccionado: 
+            {heroeSeleccionado
+              ?  heroeSeleccionado.nombre
+              : " No has seleccionado ningun heroe"}
+          </p>
           <div className="catalogo">
             {heroes.map((heroe) => (
-              <article key={heroe.id}>
-                {heroe.arte && (
-                  <div
-                    className="retrato"
-                    role="img"
-                    aria-label={heroe.nombre}
-                    style={{
-                      backgroundImage: "url(" + heroe.arte.retrato + ")",
-                      backgroundSize:
-                        heroe.arte.columnas * 100 +
-                        "% " +
-                        heroe.arte.filas * 100 +
-                        "%",
-                      backgroundPosition:
-                        (heroe.arte.columna / (heroe.arte.columnas - 1)) * 100 +
-                        "% " +
-                        (heroe.arte.fila / (heroe.arte.filas - 1)) * 100 +
-                        "%",
-                    }}
-                  />
-                )}
-                <div className="ficha">
-                  <small>{heroe.rol}</small>
-                  <h3>{heroe.nombre}</h3>
-                  <p>{heroe.coste} créditos</p>
-                </div>
-              </article>
+              <TarjetaHeroe
+                key={heroe.id}
+                heroe={heroe}
+                onReclutar={reclutarHeroe}
+              />
             ))}
           </div>
+          
         </>
       )}
     </main>
+    
   );
 }
+
