@@ -1,0 +1,46 @@
+// Traemos el tipo Heroe definido en el dominio
+import type { Heroe } from "../../../packages/dominio/tipos";
+
+// Componente encargado de mostrar un héroe
+export function TarjetaHeroe({
+  heroe,
+  onReclutar,
+}: {
+  heroe: Heroe;
+  onReclutar: (heroe: Heroe) => void;
+}) {
+  //Aqui literal traemos lo que tenemos en app.tsx y los pasamos al return
+  //En App.tsx debemos importar el componente este componente y el map
+  //Y lo utilizamos en el map
+  return (
+    <article>
+      {heroe.arte && (
+        <div
+          className="retrato"
+          role="img"
+          aria-label={heroe.nombre}
+          style={{
+            backgroundImage: "url(" + heroe.arte.retrato + ")",
+            backgroundSize:
+              heroe.arte.columnas * 100 + "% " + heroe.arte.filas * 100 + "%",
+            backgroundPosition:
+              (heroe.arte.columna / (heroe.arte.columnas - 1)) * 100 +
+              "% " +
+              (heroe.arte.fila / (heroe.arte.filas - 1)) * 100 +
+              "%",
+          }}
+        />
+      )}
+      <div className="ficha">
+        <small>{heroe.rol}</small>
+        <h3>{heroe.nombre}</h3>
+        <p>{heroe.coste} créditos</p>
+
+    {/*Y Creamos el codigo De onClick para reclutar el heroe
+    Mas adelante diria que es asi que la tocarlo cambie a reclutado y
+     se lo pasamos de estado con UseState*/}
+        <button onClick={() => onReclutar(heroe)}>Reclutar</button>
+      </div>
+    </article>
+  );
+}
