@@ -6,6 +6,7 @@ import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { cargarJSON } from "../../../packages/dominio/cargar";
 
 
 
@@ -43,42 +44,40 @@ export function App() {
   useEffect(() => {
     const controller = new AbortController();
 
-    // Indicamos que estamos cargando los datos
+    // Definimos la dirección base de la API
+    const url = import.meta.env.VITE_API_URL ||
+      "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+
     setEstadoCarga({ estado: "cargando" });
 
-    // Consultamos temporalmente el fixture
-    fetch(
-      (import.meta.env.VITE_API_URL ||
-        "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-      { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) {
-          throw new Error("No pudimos cargar los héroes");
-        }
+    // Cargamos el catálogo y las misiones simultáneamente
+    Promise.all([
+      cargarJSON<unknown>(url + "/catalogo", controller.signal),
+      cargarJSON<unknown>(url + "/misiones", controller.signal)
+    ])
+      .then(([datos, misiones]) => {
 
-        return r.json();
-      })
-      .then((datos: unknown) => {
-
-        // Validamos el catálogo utilizando Zod
+        // Validamos el catálogo con Zod
         const resultado = esquemaCatalogo.safeParse(datos);
 
-        // Si la validación falla, lanzamos un error
         if (!resultado.success) {
           throw new Error("Catálogo inválido");
         }
 
-        // Guardamos los héroes validados
+        // Guardamos los datos validados
         if (!controller.signal.aborted) {
           setEstadoCarga({
             estado: "exito",
             datos: resultado.data.heroes
           });
+
+          // Comprobamos la carga del segundo recurso
+          console.log("Misiones cargadas:", misiones);
         }
       })
       .catch((e: unknown) => {
 
-        // Almacenamos el mensaje de error
+        // Mostramos el error si la petición no fue cancelada
         if (!controller.signal.aborted) {
           setEstadoCarga({
             estado: "error",
@@ -87,6 +86,7 @@ export function App() {
         }
       });
 
+    // Cancelamos las peticiones al desmontar el componente
     return () => controller.abort();
 
   }, [intento]);
@@ -96,7 +96,7 @@ export function App() {
     setEquipo(anterior => reclutar(anterior, heroe));
   }
 
-  // Importamos el módulo cuando consultamos la misión
+  // Importamos el módulo cuando consultaÑmos la misión
   async function mostrarMision() {
 
     const { etiquetaMision } = await import(
