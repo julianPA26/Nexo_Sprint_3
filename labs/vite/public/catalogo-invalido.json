@@ -1,0 +1,13 @@
+{
+    "heroes": [
+        {
+            "id": 1,
+            "nombre": "Batman",
+            "rol": "Estratega",
+            "coste": "300",
+            "fuerza": 80,
+            "inteligencia": 95,
+            "velocidad": 70
+        }
+    ]
+}
