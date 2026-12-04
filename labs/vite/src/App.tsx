@@ -5,7 +5,9 @@ import { esExito } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
-import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar"
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+
+
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -30,6 +32,13 @@ export function App() {
   const resumen = resumirEquipo(equipo)
 
   const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
+
+  // Guardamos el resultado de consultar la misión
+  const [etiqueta, setEtiqueta] = useState({
+    nombre: "Sin misión",
+    presupuesto: 100
+  });
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -86,6 +95,21 @@ export function App() {
   function reclutarHeroe(heroe: Heroe) {
     setEquipo(anterior => reclutar(anterior, heroe));
   }
+
+  // Importamos el módulo cuando consultamos la misión
+  async function mostrarMision() {
+
+    const { etiquetaMision } = await import(
+      "../../../packages/dominio/etiqueta"
+    );
+
+    // Utilizamos el ejemplo de ka plataforma
+    setEtiqueta(etiquetaMision({
+      nombre: "Apagón en el puerto",
+      presupuesto: 0
+    }));
+  }
+
   return (
     <main>
       <header>
@@ -125,11 +149,16 @@ export function App() {
           <p>Coste Total: {totalCreditos} Creditos</p>
           <p>Potencia Total: {resumen.potencia}</p>
           <p>Roles: {resumen.roles.join(", ")}</p>
-
           <p>
             Equipo: {equipo.map(h => h.nombre).join(", ") || "Ninguno"
             }
           </p>
+          {/* Mostramos el encabezado de la misión */}
+          <h2>{etiqueta.nombre}</h2>
+          <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
+          <button onClick={mostrarMision}>
+            Consultar misión
+          </button>
 
           <div className="catalogo">
             {visibles.map(heroe => (
