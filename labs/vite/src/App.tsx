@@ -4,11 +4,11 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esExito } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { resumirEquipo } from "../../../packages/dominio/resumir"
+import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar"
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
-import { number } from "zod";
 
 export function App() {
   // Estado que representa la carga, el éxito o el error
@@ -18,9 +18,8 @@ export function App() {
   const [intento, setIntento] = useState(0);
 
   //Creamo un estado de para guarda los heroes seleccionadaos
-  const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
-    null,
-  );
+  const [equipo, setEquipo] = useState<Heroe[]>([]);
+
   const [busqueda, setBusqueda] = useState("")
 
   // Filtramos los héroes si la carga fue exitosa
@@ -29,6 +28,8 @@ export function App() {
     : [];
 
   const resumen = resumirEquipo(visibles)
+
+  const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -83,7 +84,7 @@ export function App() {
 
   // Función que recibe y almacena el héroe seleccionado
   function reclutarHeroe(heroe: Heroe) {
-    setHeroeSeleccionado(heroe);
+    setEquipo(anterior => reclutar(anterior, heroe));
   }
   return (
     <main>
@@ -96,7 +97,6 @@ export function App() {
       {estadoCarga.estado === "cargando" && (
         <p role="status">Buscando héroes...</p>
       )}
-      <p>{}</p>
 
       {/* Estado de error */}
       {estadoCarga.estado === "error" && (
@@ -114,23 +114,20 @@ export function App() {
         <>
           {/* Buscador de héroes */}
           <input
-            type="string"
-            placeholder="Buscar héroe..."
+            type="text"
+            placeholder="Buscar héroe"
             value={busqueda}
-            onChange={e => setBusqueda(e.target.value)}
+            onChange={b => setBusqueda(b.target.value)}
           />
 
           {/*Resumen del catalogo*/}
-          <h2>{visibles.length} héroes disponibles</h2>
-          <p>Coste Total: {resumen.coste} creditos</p>
+          <h2>Integrantes: {equipo.length}/4</h2>
+          <p>Coste Total: {totalCreditos} Creditos</p>
           <p>Potencia Total: {resumen.potencia}</p>
           <p>Roles: {resumen.roles.join(", ")}</p>
 
           <p>
-            Héroe seleccionado: {
-              heroeSeleccionado
-                ? heroeSeleccionado.nombre
-                : "Ninguno"
+            Equipo: {equipo.map(h => h.nombre).join(", ") || "Ninguno"
             }
           </p>
 
