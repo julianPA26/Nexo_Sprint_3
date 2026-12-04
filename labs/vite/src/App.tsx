@@ -4,6 +4,7 @@ import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esExito } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
+import { resumirEquipo } from "../../../packages/dominio/resumir"
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -27,7 +28,7 @@ export function App() {
     ? filtrarHeroes(estadoCarga.datos, busqueda)
     : [];
 
-
+  const resumen = resumirEquipo(visibles)
 
   useEffect(() => {
     const controller = new AbortController();
@@ -95,6 +96,7 @@ export function App() {
       {estadoCarga.estado === "cargando" && (
         <p role="status">Buscando héroes...</p>
       )}
+      <p>{}</p>
 
       {/* Estado de error */}
       {estadoCarga.estado === "error" && (
@@ -118,7 +120,11 @@ export function App() {
             onChange={e => setBusqueda(e.target.value)}
           />
 
+          {/*Resumen del catalogo*/}
           <h2>{visibles.length} héroes disponibles</h2>
+          <p>Coste Total: {resumen.coste} creditos</p>
+          <p>Potencia Total: {resumen.potencia}</p>
+          <p>Roles: {resumen.roles.join(", ")}</p>
 
           <p>
             Héroe seleccionado: {
