@@ -8,6 +8,7 @@ import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { useCatalogo } from "./useCatalogo";
+import { serializarFiltros } from "../../../packages/dominio/filtros";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -78,41 +79,45 @@ function Catalogo() {
   const { estadoCarga, cargando, reintentar } = useCatalogo(url);
 
 
-
   // Obtenemos el estado global del equipo
   const { ids, dispatch } = useEquipo();
 
-  // Recuperamos la búsqueda desde la URL
+  // Recuperamos el nombre desde la URL
   const [busqueda, setBusqueda] = useState(() => {
     const parametros = new URLSearchParams(window.location.search);
-
-    return parametros.get("q") ?? "";
+    return parametros.get("nombre") ?? "";
   });
 
-  // Actualizamos la URL cuando cambia la búsqueda
-  useEffect(() => {
-    const url = new URL(window.location.href);
+  // Recuperamos el rol desde la URL
+  const [rol, setRol] = useState(() => {
+    const parametros = new URLSearchParams(window.location.search);
+    return parametros.get("rol") ?? "";
+  });
 
-    if (busqueda) {
-      url.searchParams.set("q", busqueda);
-    } else {
-      url.searchParams.delete("q");
-    }
-
-    window.history.replaceState(null, "", url);
-  }, [busqueda]);
-
-  // Filtramos los héroes si la carga fue exitosa
+  // Filtramos los héroes por nombre y rol
   const visibles = esExito(estadoCarga)
-    ? filtrarHeroes(estadoCarga.datos, busqueda)
+    ? filtrarHeroes(estadoCarga.datos, busqueda).filter(
+      h => rol === "" || h.rol.toLowerCase() === rol.toLowerCase()
+    )
     : [];
-
 
   // Guardamos el resultado de consultar la misión
   const [etiqueta, setEtiqueta] = useState({
     nombre: "Sin misión",
     presupuesto: 100
   });
+  // Generamos la consulta con los filtros actuales
+  const consulta = serializarFiltros(busqueda, rol);
+
+  // Construimos el enlace para compartir los filtros
+  const enlace = `${window.location.pathname}?${consulta}`;
+
+
+  // Actualizamos la URL cuando cambian los filtros
+  useEffect(() => {
+    window.history.replaceState(null, "", enlace);
+  }, [enlace]);
+
 
 
   // Enviamos únicamente el ID del héroe
@@ -136,6 +141,7 @@ function Catalogo() {
       presupuesto: 0
     }));
   }
+
 
   return (
     <main>
@@ -170,6 +176,16 @@ function Catalogo() {
             value={busqueda}
             onChange={b => setBusqueda(b.target.value)}
           />
+          {/* Filtro por rol */}
+          <input
+            type="text"
+            placeholder="Buscar por rol..."
+            value={rol}
+            onChange={e => setRol(e.target.value)}
+          />
+
+          {/* Enlace para compartir los filtros */}
+          <a href={enlace}>Compartir filtros</a>
 
           {/* Compartimos el equipo mediante Context */}
           <ResumenEquipo heroes={estadoCarga.datos} />
