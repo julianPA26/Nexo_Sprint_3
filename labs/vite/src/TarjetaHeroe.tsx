@@ -12,6 +12,12 @@ export function TarjetaHeroe({
   //Aqui literal traemos lo que tenemos en app.tsx y los pasamos al return
   //En App.tsx debemos importar el componente este componente y el map
   //Y lo utilizamos en el map
+
+  const estadisticas = {
+    Fuerza: heroe.fuerza,
+    Inteligencia: heroe.inteligencia,
+    Velocidad: heroe.velocidad
+  }
   return (
     <article>
       {heroe.arte && (
@@ -36,9 +42,13 @@ export function TarjetaHeroe({
         <h3>{heroe.nombre}</h3>
         <p>{heroe.coste} créditos</p>
 
-    {/*Y Creamos el codigo De onClick para reclutar el heroe
-    Mas adelante diria que es asi que la tocarlo cambie a reclutado y
-     se lo pasamos de estado con UseState*/}
+        {Object.entries(estadisticas).map(([nombre, valor]) => (
+          <p key={nombre}>{nombre}: {valor}</p>
+        ))}
+
+        {/*Y Creamos el codigo De onClick para reclutar el heroe
+        Mas adelante diria que es asi que la tocarlo cambie a reclutado y
+        se lo pasamos de estado con UseState*/}
         <button onClick={() => onReclutar(heroe)}>Reclutar</button>
       </div>
     </article>
