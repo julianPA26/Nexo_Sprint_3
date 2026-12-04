@@ -1,27 +1,63 @@
-import { useEffect, useState } from "react";
+import { useState, useReducer, createContext, useContext } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
-import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esExito } from "../../../packages/dominio/estado";
-import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
-import { cargarJSON } from "../../../packages/dominio/cargar";
-
-
+import { useCatalogo } from "./useCatalogo";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
-export function App() {
-  // Estado que representa la carga, el éxito o el error
-  const [estadoCarga, setEstadoCarga] =
-    useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
+// Definimos la acción que puede recibir el reducer
+type AccionEquipo = {
+  tipo: "reclutar";
+  heroe: Heroe;
+};
 
-  const [intento, setIntento] = useState(0);
+// Administramos las actualizaciones del equipo
+function equipoReducer(equipo: Heroe[], accion: AccionEquipo): Heroe[] {
+
+  if (accion.tipo === "reclutar") {
+    return reclutar(equipo, accion.heroe);
+  }
+
+  return equipo;
+}
+
+// Creamos un contexto para compartir el equipo
+const EquipoContext = createContext<Heroe[]>([]);
+
+function ResumenEquipo() {
+
+  // Obtenemos el equipo desde el contexto
+  const equipo = useContext(EquipoContext);
+
+  const resumen = resumirEquipo(equipo);
+  const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
+
+  return (
+    <>
+      <h2>Integrantes: {equipo.length}/4</h2>
+      <p>Coste total: {totalCreditos} créditos</p>
+      <p>Potencia total: {resumen.potencia}</p>
+      <p>Roles: {resumen.roles.join(", ")}</p>
+      <p>Equipo: {equipo.map(h => h.nombre).join(", ") || "Ninguno"}</p>
+    </>
+  );
+}
+export function App() {
+
+  // Dirección base de nuestra API
+  const url = import.meta.env.VITE_API_URL ||
+    "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+  // Obtenemos los datos mediante nuestro hook
+  const { estadoCarga, cargando, reintentar } = useCatalogo(url);
+
 
   //Creamo un estado de para guarda los heroes seleccionadaos
-  const [equipo, setEquipo] = useState<Heroe[]>([]);
+  // Administramos el equipo mediante un reducer
+  const [equipo, dispatch] = useReducer(equipoReducer, []);
 
   const [busqueda, setBusqueda] = useState("")
 
@@ -29,8 +65,6 @@ export function App() {
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda)
     : [];
-
-  const resumen = resumirEquipo(equipo)
 
   const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
 
@@ -41,59 +75,13 @@ export function App() {
   });
 
 
-  useEffect(() => {
-    const controller = new AbortController();
-
-    // Definimos la dirección base de la API
-    const url = import.meta.env.VITE_API_URL ||
-      "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
-
-    setEstadoCarga({ estado: "cargando" });
-
-    // Cargamos el catálogo y las misiones simultáneamente
-    Promise.all([
-      cargarJSON<unknown>(url + "/catalogo", controller.signal),
-      cargarJSON<unknown>(url + "/misiones", controller.signal)
-    ])
-      .then(([datos, misiones]) => {
-
-        // Validamos el catálogo con Zod
-        const resultado = esquemaCatalogo.safeParse(datos);
-
-        if (!resultado.success) {
-          throw new Error("Catálogo inválido");
-        }
-
-        // Guardamos los datos validados
-        if (!controller.signal.aborted) {
-          setEstadoCarga({
-            estado: "exito",
-            datos: resultado.data.heroes
-          });
-
-          // Comprobamos la carga del segundo recurso
-          console.log("Misiones cargadas:", misiones);
-        }
-      })
-      .catch((e: unknown) => {
-
-        // Mostramos el error si la petición no fue cancelada
-        if (!controller.signal.aborted) {
-          setEstadoCarga({
-            estado: "error",
-            mensaje: e instanceof Error ? e.message : String(e)
-          });
-        }
-      });
-
-    // Cancelamos las peticiones al desmontar el componente
-    return () => controller.abort();
-
-  }, [intento]);
-
   // Función que recibe y almacena el héroe seleccionado
   function reclutarHeroe(heroe: Heroe) {
-    setEquipo(anterior => reclutar(anterior, heroe));
+    dispatch({
+      tipo: "reclutar",
+      heroe: heroe
+    });
+
   }
 
   // Importamos el módulo cuando consultaÑmos la misión
@@ -118,7 +106,7 @@ export function App() {
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
       {/* Estado de carga */}
-      {estadoCarga.estado === "cargando" && (
+      {cargando && (
         <p role="status">Buscando héroes...</p>
       )}
 
@@ -127,7 +115,7 @@ export function App() {
         <div role="alert">
           <p>{estadoCarga.mensaje}</p>
 
-          <button onClick={() => setIntento(n => n + 1)}>
+          <button onClick={reintentar}>
             Reintentar
           </button>
         </div>
@@ -144,15 +132,10 @@ export function App() {
             onChange={b => setBusqueda(b.target.value)}
           />
 
-          {/*Resumen del catalogo*/}
-          <h2>Integrantes: {equipo.length}/4</h2>
-          <p>Coste Total: {totalCreditos} Creditos</p>
-          <p>Potencia Total: {resumen.potencia}</p>
-          <p>Roles: {resumen.roles.join(", ")}</p>
-          <p>
-            Equipo: {equipo.map(h => h.nombre).join(", ") || "Ninguno"
-            }
-          </p>
+          {/* Compartimos el equipo mediante Context */}
+          <EquipoContext.Provider value={equipo}>
+            <ResumenEquipo />
+          </EquipoContext.Provider>
           {/* Mostramos el encabezado de la misión */}
           <h2>{etiqueta.nombre}</h2>
           <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
