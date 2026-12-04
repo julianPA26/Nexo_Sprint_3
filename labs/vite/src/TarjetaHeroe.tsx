@@ -5,9 +5,11 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 export function TarjetaHeroe({
   heroe,
   onReclutar,
+  reclutado
 }: {
   heroe: Heroe;
   onReclutar: (heroe: Heroe) => void;
+  reclutado: boolean;
 }) {
   //Aqui literal traemos lo que tenemos en app.tsx y los pasamos al return
   //En App.tsx debemos importar el componente este componente y el map
@@ -49,7 +51,12 @@ export function TarjetaHeroe({
         {/*Y Creamos el codigo De onClick para reclutar el heroe
         Mas adelante diria que es asi que la tocarlo cambie a reclutado y
         se lo pasamos de estado con UseState*/}
-        <button onClick={() => onReclutar(heroe)}>Reclutar</button>
+        <button
+          disabled={reclutado}
+          onClick={() => onReclutar(heroe)}
+        >
+          {reclutado ? "Reclutado" : "Reclutar"}
+        </button>
       </div>
     </article>
   );

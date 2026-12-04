@@ -1,38 +1,44 @@
-import { useState, useReducer, createContext, useContext } from "react";
+import { useState, useReducer, createContext, useContext, useEffect } from "react";
+import type { Dispatch } from "react";
+import { equipoReducer } from "../../../packages/dominio/equipoReducer";
+import type { Accion } from "../../../packages/dominio/equipoReducer";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { esExito } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
-import { reclutar, sumarCreditos } from "../../../packages/dominio/reclutar";
+import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { useCatalogo } from "./useCatalogo";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
-// Definimos la acción que puede recibir el reducer
-type AccionEquipo = {
-  tipo: "reclutar";
-  heroe: Heroe;
-};
 
-// Administramos las actualizaciones del equipo
-function equipoReducer(equipo: Heroe[], accion: AccionEquipo): Heroe[] {
+// Compartimos los IDs del equipo y las acciones del reducer
+const EquipoContext = createContext<{
+  ids: number[];
+  dispatch: Dispatch<Accion>;
+} | null>(null);
 
-  if (accion.tipo === "reclutar") {
-    return reclutar(equipo, accion.heroe);
+// Hook para acceder al contexto del equipo
+function useEquipo() {
+  const contexto = useContext(EquipoContext);
+
+  if (!contexto) {
+    throw new Error("Contexto del equipo no disponible");
   }
 
-  return equipo;
+  return contexto;
 }
 
-// Creamos un contexto para compartir el equipo
-const EquipoContext = createContext<Heroe[]>([]);
+function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
 
-function ResumenEquipo() {
+  // Obtenemos los IDs del contexto
+  const { ids, dispatch } = useEquipo();
 
-  // Obtenemos el equipo desde el contexto
-  const equipo = useContext(EquipoContext);
+  // Obtenemos los héroes que pertenecen al equipo
+  const equipo = heroes.filter(h => ids.includes(h.id));
 
+  // Calculamos el resumen
   const resumen = resumirEquipo(equipo);
   const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
 
@@ -42,11 +48,28 @@ function ResumenEquipo() {
       <p>Coste total: {totalCreditos} créditos</p>
       <p>Potencia total: {resumen.potencia}</p>
       <p>Roles: {resumen.roles.join(", ")}</p>
-      <p>Equipo: {equipo.map(h => h.nombre).join(", ") || "Ninguno"}</p>
+
+      {/* Mostramos los integrantes del equipo */}
+      {equipo.map(h => (
+        <div key={h.id}>
+          {h.nombre}
+
+          <button onClick={() =>
+            dispatch({ tipo: "retirar", id: h.id })
+          }>
+            Retirar
+          </button>
+        </div>
+      ))}
+
+      {/* Eliminamos todos los integrantes */}
+      <button onClick={() => dispatch({ tipo: "vaciar" })}>
+        Vaciar equipo
+      </button>
     </>
   );
 }
-export function App() {
+function Catalogo() {
 
   // Dirección base de nuestra API
   const url = import.meta.env.VITE_API_URL ||
@@ -55,18 +78,35 @@ export function App() {
   const { estadoCarga, cargando, reintentar } = useCatalogo(url);
 
 
-  //Creamo un estado de para guarda los heroes seleccionadaos
-  // Administramos el equipo mediante un reducer
-  const [equipo, dispatch] = useReducer(equipoReducer, []);
 
-  const [busqueda, setBusqueda] = useState("")
+  // Obtenemos el estado global del equipo
+  const { ids, dispatch } = useEquipo();
+
+  // Recuperamos la búsqueda desde la URL
+  const [busqueda, setBusqueda] = useState(() => {
+    const parametros = new URLSearchParams(window.location.search);
+
+    return parametros.get("q") ?? "";
+  });
+
+  // Actualizamos la URL cuando cambia la búsqueda
+  useEffect(() => {
+    const url = new URL(window.location.href);
+
+    if (busqueda) {
+      url.searchParams.set("q", busqueda);
+    } else {
+      url.searchParams.delete("q");
+    }
+
+    window.history.replaceState(null, "", url);
+  }, [busqueda]);
 
   // Filtramos los héroes si la carga fue exitosa
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda)
     : [];
 
-  const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
 
   // Guardamos el resultado de consultar la misión
   const [etiqueta, setEtiqueta] = useState({
@@ -75,13 +115,12 @@ export function App() {
   });
 
 
-  // Función que recibe y almacena el héroe seleccionado
+  // Enviamos únicamente el ID del héroe
   function reclutarHeroe(heroe: Heroe) {
     dispatch({
-      tipo: "reclutar",
-      heroe: heroe
+      tipo: "añadir",
+      id: heroe.id
     });
-
   }
 
   // Importamos el módulo cuando consultaÑmos la misión
@@ -133,9 +172,7 @@ export function App() {
           />
 
           {/* Compartimos el equipo mediante Context */}
-          <EquipoContext.Provider value={equipo}>
-            <ResumenEquipo />
-          </EquipoContext.Provider>
+          <ResumenEquipo heroes={estadoCarga.datos} />
           {/* Mostramos el encabezado de la misión */}
           <h2>{etiqueta.nombre}</h2>
           <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
@@ -149,8 +186,10 @@ export function App() {
                 key={heroe.id}
                 heroe={heroe}
                 onReclutar={reclutarHeroe}
+                reclutado={ids.includes(heroe.id)}
               />
             ))}
+
           </div>
         </>
       )}
@@ -158,6 +197,28 @@ export function App() {
 
     </main>
 
+  );
+}
+export function App() {
+
+
+  // Estado global del equipo
+  // Recuperamos los IDs guardados al iniciar
+  const [ids, dispatch] = useReducer(equipoReducer, [], () => {
+    const guardado = localStorage.getItem("equipo");
+
+    return guardado ? JSON.parse(guardado) : [];
+  });
+
+  // Guardamos el equipo cada vez que cambia
+  useEffect(() => {
+    localStorage.setItem("equipo", JSON.stringify(ids));
+  }, [ids]);
+
+  return (
+    <EquipoContext.Provider value={{ ids, dispatch }}>
+      <Catalogo />
+    </EquipoContext.Provider>
   );
 }
 
