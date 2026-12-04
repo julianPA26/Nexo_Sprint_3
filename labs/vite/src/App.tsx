@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import type { EstadoCarga } from "../../../packages/dominio/estado";
+import { esExito } from "../../../packages/dominio/estado";
+import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
 
 export function App() {
-  const [heroes, setHeroes] = useState<Heroe[]>([]);
-  const [error, setError] = useState("");
-  const [cargando, setCargando] = useState(true);
+  // Estado que representa la carga, el éxito o el error
+  const [estadoCarga, setEstadoCarga] =
+    useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
+
   const [intento, setIntento] = useState(0);
   //Creamo un estado de para guarda los heroes seleccionadaos
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
@@ -16,28 +20,53 @@ export function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    setCargando(true);
-    setError("");
+
+    // Indicamos que estamos cargando los datos
+    setEstadoCarga({ estado: "cargando" });
+
+    // Consultamos temporalmente el fixture
     fetch(
       (import.meta.env.VITE_API_URL ||
         "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-      { signal: controller.signal },
-    )
+      { signal: controller.signal})
       .then((r) => {
-        if (!r.ok) throw new Error("No pudimos cargar los héroes");
+        if (!r.ok) {
+          throw new Error("No pudimos cargar los héroes");
+        }
+
         return r.json();
       })
-      .then((datos) => {
-        if (!Array.isArray(datos.heroes)) throw new Error("Catálogo inválido");
-        setHeroes(datos.heroes);
+      .then((datos: unknown) => {
+
+        // Validamos el catálogo utilizando Zod
+        const resultado = esquemaCatalogo.safeParse(datos);
+
+        // Si la validación falla, lanzamos un error
+        if (!resultado.success) {
+          throw new Error("Catálogo inválido");
+        }
+
+        // Guardamos los héroes validados
+        if (!controller.signal.aborted) {
+          setEstadoCarga({
+            estado: "exito",
+            datos: resultado.data.heroes
+          });
+        }
       })
-      .catch((e) => {
-        if (!controller.signal.aborted) setError(String(e));
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setCargando(false);
+      .catch((e: unknown) => {
+
+        // Almacenamos el mensaje de error
+        if (!controller.signal.aborted) {
+          setEstadoCarga({
+            estado: "error",
+            mensaje: e instanceof Error ? e.message : String(e)
+          });
+        }
       });
+
     return () => controller.abort();
+
   }, [intento]);
 
   // Función que recibe y almacena el héroe seleccionado
@@ -51,26 +80,37 @@ export function App() {
         <h1>NEXO - Reto 4</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
-      {cargando ? (
-        <p role="status">Buscando héroes…</p>
-      ) : error ? (
+      {/* Estado de carga */}
+      {estadoCarga.estado === "cargando" && (
+        <p role="status">Buscando héroes...</p>
+      )}
+
+      {/* Estado de error */}
+      {estadoCarga.estado === "error" && (
         <div role="alert">
-          <p>{error}</p>
-          <button onClick={() => setIntento((n) => n + 1)}>Reintentar</button>
+          <p>{estadoCarga.mensaje}</p>
+
+          <button onClick={() => setIntento(n => n + 1)}>
+            Reintentar
+          </button>
         </div>
-      ) : (
+      )}
+
+      {/* Comprobamos mediante el type guard si existen datos */}
+      {esExito(estadoCarga) && (
         <>
-          <h2>{heroes.length} héroes disponibles</h2>
-        {/*Para mostrar que funciona utilziamos un opererador ternario que nos permite ver
-        si el Heroe seleccionado es el que estamos dandole en el boton de seleccionar*/}
+          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
+
           <p>
-            Heroe Seleccionado: 
-            {heroeSeleccionado
-              ?  heroeSeleccionado.nombre
-              : " No has seleccionado ningun heroe"}
+            Héroe seleccionado: {
+              heroeSeleccionado
+                ? heroeSeleccionado.nombre
+                : "Ninguno"
+            }
           </p>
+
           <div className="catalogo">
-            {heroes.map((heroe) => (
+            {estadoCarga.datos.map(heroe => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
@@ -78,11 +118,12 @@ export function App() {
               />
             ))}
           </div>
-          
         </>
       )}
+
+
     </main>
-    
+
   );
 }
 
