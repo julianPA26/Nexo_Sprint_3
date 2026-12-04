@@ -27,7 +27,7 @@ export function App() {
     ? filtrarHeroes(estadoCarga.datos, busqueda)
     : [];
 
-  const resumen = resumirEquipo(visibles)
+  const resumen = resumirEquipo(equipo)
 
   const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
 
