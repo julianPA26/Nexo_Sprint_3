@@ -3,9 +3,11 @@ import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import { esExito } from "../../../packages/dominio/estado";
 import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
+import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
+import { number } from "zod";
 
 export function App() {
   // Estado que representa la carga, el éxito o el error
@@ -13,10 +15,19 @@ export function App() {
     useState<EstadoCarga<Heroe[]>>({ estado: "cargando" });
 
   const [intento, setIntento] = useState(0);
+
   //Creamo un estado de para guarda los heroes seleccionadaos
   const [heroeSeleccionado, setHeroeSeleccionado] = useState<Heroe | null>(
     null,
   );
+  const [busqueda, setBusqueda] = useState("")
+
+  // Filtramos los héroes si la carga fue exitosa
+  const visibles = esExito(estadoCarga)
+    ? filtrarHeroes(estadoCarga.datos, busqueda)
+    : [];
+
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -28,7 +39,7 @@ export function App() {
     fetch(
       (import.meta.env.VITE_API_URL ||
         "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1") + "/catalogo",
-      { signal: controller.signal})
+      { signal: controller.signal })
       .then((r) => {
         if (!r.ok) {
           throw new Error("No pudimos cargar los héroes");
@@ -99,7 +110,15 @@ export function App() {
       {/* Comprobamos mediante el type guard si existen datos */}
       {esExito(estadoCarga) && (
         <>
-          <h2>{estadoCarga.datos.length} héroes disponibles</h2>
+          {/* Buscador de héroes */}
+          <input
+            type="string"
+            placeholder="Buscar héroe..."
+            value={busqueda}
+            onChange={e => setBusqueda(e.target.value)}
+          />
+
+          <h2>{visibles.length} héroes disponibles</h2>
 
           <p>
             Héroe seleccionado: {
@@ -110,7 +129,7 @@ export function App() {
           </p>
 
           <div className="catalogo">
-            {estadoCarga.datos.map(heroe => (
+            {visibles.map(heroe => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
