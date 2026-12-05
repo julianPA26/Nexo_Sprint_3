@@ -9,9 +9,10 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
+    "types": ["node"],
     "paths": {
       "@/*": ["./labs/vite/src/*"]
     }
   },
-  "include": ["labs/vite/src", "packages/dominio"]
+  "include": ["labs/vite/src", "packages/dominio", "labs/vite/vite.config.ts"]
 }
