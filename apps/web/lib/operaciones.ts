@@ -1,5 +1,8 @@
 import { z } from "zod";
 import { API } from "./servicios";
+import { interpretarEquipo, type Equipo } from "./respuestaEquipo";
+
+export type { Equipo } from "./respuestaEquipo";
 
 // Tipos de entrada
 export type EntradaEquipo = {
@@ -13,17 +16,10 @@ export type EntradaAsignacion = {
 };
 
 // Validación de las respuestas
-const esquemaEquipo = z
-  .object({
-    id: z.number(),
-    usuarioId: z.number(),
-    nombre: z.string(),
-    integrantes: z.array(z.number()),
-    coste: z.number(),
-    potencia: z.number(),
-    roles: z.array(z.string()),
-  })
-  .passthrough();
+const esquemaEquipo = z.custom<Equipo>(
+  (valor) => interpretarEquipo(valor).ok,
+  "Respuesta inválida",
+);
 
 const esquemaAsignacion = z
   .object({
@@ -34,7 +30,7 @@ const esquemaAsignacion = z
   })
   .passthrough();
 
-export type Equipo = z.infer<typeof esquemaEquipo>;
+
 export type Asignacion = z.infer<typeof esquemaAsignacion>;
 
 // Función reutilizable para las peticiones

@@ -184,7 +184,21 @@ function FormularioEquipo({
             });
         } catch (e) {
             manejarErrorPrivado(token, e);
-            setError(e instanceof Error ? e.message : "Error de conexión");
+
+            if (
+                e instanceof Error &&
+                "status" in e &&
+                typeof e.status === "number"
+            ) {
+                setError(`HTTP ${e.status}: ${e.message}`);
+            } else if (
+                e instanceof Error &&
+                e.message === "Respuesta inválida"
+            ) {
+                setError("Respuesta inválida");
+            } else {
+                setError("Error de conexión con la API");
+            }
         }
     }
 
