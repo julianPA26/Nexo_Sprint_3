@@ -1,11 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
+export { Tarjeta } from "./Tarjeta";
 
-// Componente reutilizable para tarjetas
-export function Tarjeta({ children }: { children: ReactNode }) {
-  return <article className="ficha">{children}</article>;
-}
 
 // Componente reutilizable para filtros
 export function Filtro({
