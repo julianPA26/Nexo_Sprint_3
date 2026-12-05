@@ -7,14 +7,15 @@ function simularAPI(error = false) {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
-      if (url.endsWith("/catalogo")) {
+      if (url.endsWith("/heroes")) {
         if (error) {
           return new Response(null, { status: 500 });
         }
 
         return new Response(
           JSON.stringify({
-            heroes: [
+            next: null,
+            results: [
               {
                 id: 1,
                 nombre: "Raíz",

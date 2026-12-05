@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { cargarJSON } from "../../../packages/dominio/cargar";
-import type { Heroe } from "../../../packages/dominio/tipos";
+import { cargarPaginas } from "../../../packages/dominio/paginar";
+import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
 import {
-  esquemaCatalogo,
+  esquemaHeroe,
   esquemaMision,
 } from "../../../packages/dominio/validaciones";
-import type { Mision } from "../../../packages/dominio/tipos";
 
 export function useCatalogo(url: string) {
   const [misiones, setMisiones] = useState<Mision[]>([]);
@@ -23,24 +23,27 @@ export function useCatalogo(url: string) {
 
     // Cargamos los recursos simultáneamente
     Promise.all([
-      cargarJSON<unknown>(url + "/catalogo", controller.signal),
+      cargarPaginas<Heroe>(url + "/heroes", controller.signal, (dato) =>
+        esquemaHeroe.parse(dato),
+      ),
       cargarJSON<unknown>(url + "/misiones", controller.signal),
     ])
       .then(([datos, misiones]) => {
-        // Validamos el catálogo
-        const resultado = esquemaCatalogo.safeParse(datos);
+        // Comprobamos que no existan héroes duplicados
+        const ids = new Set(datos.map((h) => h.id));
 
-        if (!resultado.success) {
-          throw new Error("Catálogo inválido");
+        if (ids.size !== datos.length) {
+          throw new Error("Existen héroes duplicados");
         }
 
         if (!controller.signal.aborted) {
+          // Los héroes ya fueron validados durante la paginación
           setEstadoCarga({
             estado: "exito",
-            datos: resultado.data.heroes,
+            datos: datos,
           });
 
-          // Obtenemos las misiones de la respuesta paginada
+          // Validamos las misiones
           if (
             misiones &&
             typeof misiones === "object" &&
@@ -75,7 +78,6 @@ export function useCatalogo(url: string) {
     setIntento((n) => n + 1);
   }
 
-  // Obtenemos el estado de carga sin duplicarlo
   const cargando = estadoCarga.estado === "cargando";
 
   return { estadoCarga, cargando, reintentar, misiones };
