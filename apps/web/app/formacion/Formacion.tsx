@@ -1,78 +1,142 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import {
-    useForm,
-    useFieldArray,
-    useWatch,
-    Controller,
-} from "react-hook-form";
+import { useState } from "react";
+import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import type { Heroe, Mision } from "../../../../packages/dominio/tipos";
+import { z } from "zod";
+import Link from "next/link";
+
+import type {
+    Heroe,
+    Mision,
+} from "../../../../packages/dominio/tipos";
+
 import { resumirEquipo } from "../../../../packages/dominio/resumir";
-import { Aviso } from "../../../../packages/ui/components";
+import { equipoSchema } from "../../lib/formulario";
+import { crearEquipo } from "../../lib/operaciones";
+import { useSesion } from "../SesionContext";
 import { useEquipo } from "../equipo";
-import {
-    crearEsquemaEquipo,
-    type EntradaEquipo,
-} from "../../lib/formulario";
 
-type EquipoGuardado = {
-    id: number;
-    nombre: string;
-    ids: number[];
-    misionId: number | null;
-};
+// Validamos los requisitos de la misión
+function crearEsquema(heroes: Heroe[], misiones: Mision[]) {
+    return equipoSchema
+        .extend({
+            misionId: z.number().int().positive("Selecciona una misión"),
+        })
+        .superRefine((datos, ctx) => {
+            const equipo = heroes.filter((h) =>
+                datos.integrantes.includes(h.id),
+            );
 
-// Preparamos los integrantes iniciales del formulario
-function prepararIntegrantes(ids: number[]) {
-    const integrantes = ids.map((id) => ({ id }));
+            datos.integrantes.forEach((id, indice) => {
+                if (!heroes.some((h) => h.id === id)) {
+                    ctx.addIssue({
+                        code: "custom",
+                        path: ["integrantes", indice],
+                        message: "Selecciona un héroe válido",
+                    });
+                }
+            });
 
-    while (integrantes.length < 2) {
-        integrantes.push({ id: 0 });
-    }
+            const mision = misiones.find((m) => m.id === datos.misionId);
 
-    return integrantes;
+            if (!mision) return;
+
+            const resumen = resumirEquipo(equipo);
+            const errores: string[] = [];
+
+            if (resumen.coste > mision.presupuesto) {
+                errores.push("El equipo supera el presupuesto");
+            }
+
+            if (resumen.potencia < mision.objetivo) {
+                errores.push("Potencia insuficiente");
+            }
+
+            const faltantes = mision.rolesRequeridos.filter(
+                (rol) => !resumen.roles.includes(rol),
+            );
+
+            if (faltantes.length > 0) {
+                errores.push(`Faltan roles: ${faltantes.join(", ")}`);
+            }
+
+            if (errores.length > 0) {
+                ctx.addIssue({
+                    code: "custom",
+                    path: ["misionId"],
+                    message: errores.join(". "),
+                });
+            }
+        });
 }
 
-export function Formacion({
-    heroes,
-    misiones,
-}: {
+type DatosFormulario = {
+    nombre: string;
+    integrantes: number[];
+    misionId: number;
+};
+
+type Props = {
     heroes: Heroe[];
     misiones: Mision[];
-}) {
-    const { ids, dispatch } = useEquipo();
+};
 
-    const [equipos, setEquipos] = useState<EquipoGuardado[]>([]);
-    const [editando, setEditando] = useState<number | null>(null);
+export function Formacion({ heroes, misiones }: Props) {
+    const { sesion } = useSesion();
+
+    if (!sesion) {
+        return (
+            <>
+                <p>Debes iniciar sesión.</p>
+                <Link href="/login/docente">Iniciar sesión</Link>
+            </>
+        );
+    }
+
+    return (
+        <FormularioEquipo
+            key={sesion.token}
+            token={sesion.token}
+            heroes={heroes}
+            misiones={misiones}
+        />
+    );
+}
+
+function FormularioEquipo({
+    token,
+    heroes,
+    misiones,
+}: Props & { token: string }) {
+    const { ids } = useEquipo();
+    const { manejarErrorPrivado } = useSesion();
+
     const [error, setError] = useState("");
-    const [cargando, setCargando] = useState(true);
-    const [guardando, setGuardando] = useState(false);
+    const [mensaje, setMensaje] = useState("");
 
-    // Configuramos React Hook Form y Zod
+    // Recuperamos los integrantes reclutados en el catálogo
+    const iniciales = [...ids];
+
+    while (iniciales.length < 2) {
+        iniciales.push(0);
+    }
+
     const {
         register,
         control,
         handleSubmit,
-        reset,
-        getValues,
         trigger,
-        formState: { errors },
-    } = useForm<EntradaEquipo>({
-        resolver: zodResolver(crearEsquemaEquipo(heroes, misiones)),
+        reset,
+        formState: { errors, isSubmitting },
+    } = useForm<DatosFormulario>({
+        resolver: zodResolver(crearEsquema(heroes, misiones)),
         mode: "onChange",
         defaultValues: {
             nombre: "",
-            integrantes: prepararIntegrantes(ids),
+            integrantes: iniciales,
             misionId: 0,
         },
-    });
-
-    // Administramos los campos dinámicos
-    const { fields, append, remove, replace } = useFieldArray({
-        control,
-        name: "integrantes",
     });
 
     // Observamos los cambios del formulario
@@ -87,157 +151,40 @@ export function Formacion({
     });
 
     const equipo = heroes.filter((h) =>
-        integrantes.some((i) => i.id === h.id),
+        integrantes.includes(h.id),
     );
 
     const resumen = resumirEquipo(equipo);
     const mision = misiones.find((m) => m.id === misionId);
 
-    // Mantenemos sincronizado el Context con el formulario
-    function sincronizar(nuevosIds: number[]) {
-        dispatch({ tipo: "vaciar" });
-
-        nuevosIds
-            .filter((id) => id > 0)
-            .forEach((id) => dispatch({ tipo: "añadir", id }));
-    }
-
-    // Consultamos los equipos guardados
-    useEffect(() => {
-        const controller = new AbortController();
-
-        fetch("/api/equipos", {
-            signal: controller.signal,
-            cache: "no-store",
-        })
-            .then((respuesta) => {
-                if (!respuesta.ok) {
-                    throw new Error("No se pudieron cargar los equipos");
-                }
-
-                return respuesta.json();
-            })
-            .then((datos: EquipoGuardado[]) => {
-                if (!controller.signal.aborted) {
-                    setEquipos(datos);
-                }
-            })
-            .catch((e: unknown) => {
-                if (!controller.signal.aborted) {
-                    setError(String(e));
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setCargando(false);
-                }
-            });
-
-        return () => controller.abort();
-    }, []);
-
-    // Guardamos utilizando FormData
-    async function guardar(datos: EntradaEquipo) {
+    // Guardamos únicamente los campos admitidos por la API
+    async function guardar(datos: DatosFormulario) {
         setError("");
-        setGuardando(true);
+        setMensaje("");
+
+        const resultado = equipoSchema.safeParse({
+            nombre: datos.nombre,
+            integrantes: datos.integrantes,
+        });
+
+        if (!resultado.success) {
+            setError("Revisa los datos del formulario");
+            return;
+        }
 
         try {
-            const formulario = new FormData();
+            const guardado = await crearEquipo(token, resultado.data);
 
-            formulario.append("nombre", datos.nombre);
-            formulario.append("misionId", String(datos.misionId));
-
-            datos.integrantes.forEach((h) => {
-                formulario.append("integrantes", String(h.id));
-            });
-
-            const url =
-                editando === null
-                    ? "/api/equipos"
-                    : `/api/equipos/${editando}`;
-
-            const respuesta = await fetch(url, {
-                method: editando === null ? "POST" : "PATCH",
-                body: formulario,
-            });
-
-            if (!respuesta.ok) {
-                const datosError = await respuesta.json();
-                throw new Error(datosError.error);
-            }
-
-            const guardado: EquipoGuardado = await respuesta.json();
-
-            if (editando === null) {
-                setEquipos((anteriores) => [...anteriores, guardado]);
-            } else {
-                setEquipos((anteriores) =>
-                    anteriores.map((e) =>
-                        e.id === guardado.id ? guardado : e,
-                    ),
-                );
-            }
-
-            setEditando(null);
+            setMensaje(`Equipo ${guardado.nombre} guardado correctamente`);
 
             reset({
                 nombre: "",
+                integrantes: [0, 0],
                 misionId: 0,
-                integrantes: prepararIntegrantes(guardado.ids),
             });
-
-            sincronizar(guardado.ids);
-        } catch (e: unknown) {
-            setError(String(e));
-        } finally {
-            setGuardando(false);
-        }
-    }
-
-    // Recuperamos los datos del equipo que vamos a editar
-    function editar(guardado: EquipoGuardado) {
-        setEditando(guardado.id);
-
-        reset({
-            nombre: guardado.nombre,
-            misionId: guardado.misionId ?? 0,
-            integrantes: prepararIntegrantes(guardado.ids),
-        });
-
-        sincronizar(guardado.ids);
-    }
-
-    // Eliminamos un equipo
-    async function eliminar(id: number) {
-        setError("");
-        setGuardando(true);
-
-        try {
-            const respuesta = await fetch(`/api/equipos/${id}`, {
-                method: "DELETE",
-            });
-
-            if (!respuesta.ok) {
-                throw new Error(`Error HTTP: ${respuesta.status}`);
-            }
-
-            setEquipos((anteriores) =>
-                anteriores.filter((e) => e.id !== id),
-            );
-
-            if (editando === id) {
-                setEditando(null);
-
-                reset({
-                    nombre: "",
-                    misionId: 0,
-                    integrantes: prepararIntegrantes(ids),
-                });
-            }
-        } catch (e: unknown) {
-            setError(String(e));
-        } finally {
-            setGuardando(false);
+        } catch (e) {
+            manejarErrorPrivado(token, e);
+            setError(e instanceof Error ? e.message : "Error de conexión");
         }
     }
 
@@ -245,15 +192,15 @@ export function Formacion({
         <>
             <h2>Formación del equipo</h2>
 
-            <p>Integrantes: {equipo.length}/4</p>
-            <p>Coste: {resumen.coste} créditos</p>
+            <p>Coste total: {resumen.coste} créditos</p>
             <p>Potencia: {resumen.potencia}</p>
             <p>Roles: {resumen.roles.join(", ")}</p>
 
-            <h2>{editando === null ? "Guardar equipo" : "Editar equipo"}</h2>
+            {error && <p role="alert">{error}</p>}
+            {mensaje && <p role="status">{mensaje}</p>}
 
             <form onSubmit={handleSubmit(guardar)}>
-                <fieldset disabled={guardando || cargando}>
+                <fieldset disabled={isSubmitting}>
                     <label>
                         Nombre del equipo
                         <input
@@ -269,7 +216,6 @@ export function Formacion({
 
                     <label>
                         Misión
-
                         <Controller
                             name="misionId"
                             control={control}
@@ -299,7 +245,7 @@ export function Formacion({
                         <>
                             <p>Presupuesto: {mision.presupuesto}</p>
                             <p>Potencia requerida: {mision.objetivo}</p>
-                            <p>Roles requeridos: {mision.rolesRequeridos.join(", ")}</p>
+                            <p>Roles: {mision.rolesRequeridos.join(", ")}</p>
                         </>
                     )}
 
@@ -307,134 +253,93 @@ export function Formacion({
                         {errors.misionId?.message}
                     </p>
 
-                    <h3>Integrantes</h3>
+                    <Controller
+                        name="integrantes"
+                        control={control}
+                        render={({ field }) => {
+                            function cambiar(nuevos: number[]) {
+                                field.onChange(nuevos);
+                                void trigger();
+                            }
 
-                    {/* Campos dinámicos */}
-                    {fields.map((campo, indice) => (
-                        <div key={campo.id}>
-                            <label>
-                                Integrante {indice + 1}
+                            return (
+                                <>
+                                    {field.value.map((id, indice) => (
+                                        <div key={indice}>
+                                            <label>
+                                                Integrante {indice + 1}
 
-                                <Controller
-                                    name={`integrantes.${indice}.id`}
-                                    control={control}
-                                    render={({ field }) => (
-                                        <select
-                                            {...field}
-                                            onChange={(e) => {
-                                                const id = Number(e.target.value);
+                                                <select
+                                                    value={id}
+                                                    onChange={(e) => {
+                                                        cambiar(
+                                                            field.value.map((valor, i) =>
+                                                                i === indice
+                                                                    ? Number(e.target.value)
+                                                                    : valor,
+                                                            ),
+                                                        );
+                                                    }}
+                                                    aria-invalid={!!errors.integrantes?.[indice]}
+                                                    aria-describedby={`error-integrante-${indice}`}
+                                                >
+                                                    <option value={0}>
+                                                        Selecciona un héroe
+                                                    </option>
 
-                                                field.onChange(id);
+                                                    {heroes.map((h) => (
+                                                        <option key={h.id} value={h.id}>
+                                                            {h.nombre} - {h.coste} créditos
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
 
-                                                sincronizar(
-                                                    getValues("integrantes").map((h) => h.id),
-                                                );
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    cambiar(
+                                                        field.value.filter((_, i) => i !== indice),
+                                                    )
+                                                }
+                                            >
+                                                Retirar
+                                            </button>
 
-                                                void trigger();
-                                            }}
-                                            aria-invalid={!!errors.integrantes?.[indice]?.id}
-                                            aria-describedby={`error-integrante-${indice}`}
-                                        >
-                                            <option value={0}>Selecciona un héroe</option>
+                                            <p
+                                                id={`error-integrante-${indice}`}
+                                                className="error"
+                                            >
+                                                {errors.integrantes?.[indice]?.message}
+                                            </p>
+                                        </div>
+                                    ))}
 
-                                            {heroes.map((h) => (
-                                                <option key={h.id} value={h.id}>
-                                                    {h.nombre} - {h.coste} créditos
-                                                </option>
-                                            ))}
-                                        </select>
-                                    )}
-                                />
-                            </label>
+                                    <p className="error">
+                                        {errors.integrantes?.message}
+                                    </p>
 
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    remove(indice);
-
-                                    sincronizar(
-                                        getValues("integrantes").map((h) => h.id),
-                                    );
-
-                                    void trigger();
-                                }}
-                            >
-                                Retirar
-                            </button>
-
-                            <p
-                                id={`error-integrante-${indice}`}
-                                className="error"
-                            >
-                                {errors.integrantes?.[indice]?.id?.message}
-                            </p>
-                        </div>
-                    ))}
-
-                    <p id="error-integrantes" className="error">
-                        {errors.integrantes?.root?.message ??
-                            errors.integrantes?.message}
-                    </p>
-
-                    <button
-                        type="button"
-                        disabled={fields.length >= 4}
-                        aria-describedby="error-integrantes"
-                        onClick={() => {
-                            append({ id: 0 });
-                            void trigger();
+                                    <button
+                                        type="button"
+                                        disabled={field.value.length >= 4}
+                                        onClick={() => cambiar([...field.value, 0])}
+                                    >
+                                        Añadir integrante
+                                    </button>
+                                </>
+                            );
                         }}
-                    >
-                        Añadir integrante
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => {
-                            replace([{ id: 0 }, { id: 0 }]);
-                            sincronizar([]);
-                            void trigger();
-                        }}
-                    >
-                        Vaciar equipo
-                    </button>
+                    />
 
                     <button type="submit">
-                        {editando === null ? "Guardar" : "Actualizar"}
+                        {isSubmitting ? "Guardando..." : "Guardar equipo"}
                     </button>
                 </fieldset>
             </form>
 
-            {error && <Aviso mensaje={error} error />}
-
-            <hr />
-
-            <h2>Equipos guardados</h2>
-
-            {cargando && <Aviso mensaje="Cargando equipos..." />}
-
-            {!cargando && equipos.length === 0 && (
-                <Aviso mensaje="No hay equipos guardados" />
-            )}
-
-            {equipos.map((e) => (
-                <article className="ficha" key={e.id}>
-                    <h3>{e.nombre}</h3>
-                    <p>Integrantes: {e.ids.length}</p>
-                    <p>Misión: {e.misionId ?? "Sin asignar"}</p>
-
-                    <button disabled={guardando} onClick={() => editar(e)}>
-                        Editar
-                    </button>
-
-                    <button
-                        disabled={guardando}
-                        onClick={() => eliminar(e.id)}
-                    >
-                        Eliminar
-                    </button>
-                </article>
-            ))}
+            <Link href="/equipos">Ver equipos guardados</Link>
+            {" | "}
+            <Link href="/asignaciones">Asignar equipo a una misión</Link>
         </>
     );
 }

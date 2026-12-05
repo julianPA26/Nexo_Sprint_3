@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { obtenerDB } from "./db";
-import { crearEsquemaEquipo } from "./formulario";
+import { crearEsquemaEquipo } from "./formularioLocal";
 import { obtenerHeroes, obtenerMisiones } from "../app/datos";
 
 // Validamos los datos recibidos
