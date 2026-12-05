@@ -2,10 +2,15 @@ import { useEffect, useState } from "react";
 import { cargarJSON } from "../../../packages/dominio/cargar";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import type { EstadoCarga } from "../../../packages/dominio/estado";
-import { esquemaCatalogo } from "../../../packages/dominio/validaciones";
+import {
+  esquemaCatalogo,
+  esquemaMision,
+} from "../../../packages/dominio/validaciones";
+import type { Mision } from "../../../packages/dominio/tipos";
 
 export function useCatalogo(url: string) {
-    
+  const [misiones, setMisiones] = useState<Mision[]>([]);
+
   // Estados de carga y reintento
   const [estadoCarga, setEstadoCarga] = useState<EstadoCarga<Heroe[]>>({
     estado: "cargando",
@@ -37,7 +42,20 @@ export function useCatalogo(url: string) {
             datos: resultado.data.heroes,
           });
 
-          console.log("Misiones cargadas:", misiones);
+          // Obtenemos las misiones de la respuesta paginada
+          if (
+            misiones &&
+            typeof misiones === "object" &&
+            "results" in misiones
+          ) {
+            const resultadoMisiones = esquemaMision
+              .array()
+              .safeParse(misiones.results);
+
+            if (resultadoMisiones.success) {
+              setMisiones(resultadoMisiones.data);
+            }
+          }
         }
       })
       .catch((e: unknown) => {
@@ -61,5 +79,5 @@ export function useCatalogo(url: string) {
   // Obtenemos el estado de carga sin duplicarlo
   const cargando = estadoCarga.estado === "cargando";
 
-  return { estadoCarga, cargando, reintentar };
+  return { estadoCarga, cargando, reintentar, misiones };
 }

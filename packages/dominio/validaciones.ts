@@ -29,3 +29,11 @@ export const esquemaHeroe = z.object({
 export const esquemaCatalogo = z.object({
     heroes: z.array(esquemaHeroe)
 });
+
+export const esquemaMision = z.object({
+    id: z.number(),
+    nombre: z.string(),
+    presupuesto: z.number(),
+    objetivo: z.number(),
+    rolesRequeridos: z.array(z.string())
+});
