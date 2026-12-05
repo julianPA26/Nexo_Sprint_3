@@ -9,6 +9,9 @@ import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { useCatalogo } from "./useCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
+import { Dialogo } from "./Dialogo";
+import "../../../packages/ui/tokens.css";
+import { Filtro, Aviso, Formulario } from "../../../packages/ui/components";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "./TarjetaHeroe";
@@ -76,7 +79,7 @@ function Catalogo() {
   const url = import.meta.env.VITE_API_URL ||
     "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
   // Obtenemos los datos mediante nuestro hook
-  const { estadoCarga, cargando, reintentar } = useCatalogo(url);
+  const { estadoCarga, cargando, reintentar, misiones } = useCatalogo(url);
 
 
   // Obtenemos el estado global del equipo
@@ -112,7 +115,7 @@ function Catalogo() {
   // Construimos el enlace para compartir los filtros
   const enlace = `${window.location.pathname}?${consulta}`;
 
-
+  const mision = misiones[0];
   // Actualizamos la URL cuando cambian los filtros
   useEffect(() => {
     window.history.replaceState(null, "", enlace);
@@ -128,19 +131,16 @@ function Catalogo() {
     });
   }
 
-  // Importamos el módulo cuando consultaÑmos la misión
   async function mostrarMision() {
+    if (!mision) return;
 
     const { etiquetaMision } = await import(
       "../../../packages/dominio/etiqueta"
     );
 
-    // Utilizamos el ejemplo de ka plataforma
-    setEtiqueta(etiquetaMision({
-      nombre: "Apagón en el puerto",
-      presupuesto: 0
-    }));
+    setEtiqueta(etiquetaMision(mision));
   }
+
 
 
   return (
@@ -152,13 +152,14 @@ function Catalogo() {
       </header>
       {/* Estado de carga */}
       {cargando && (
-        <p role="status">Buscando héroes...</p>
+        <Aviso mensaje="Buscando Heroes"></Aviso>
       )}
 
       {/* Estado de error */}
+      {/* Estado de error */}
       {estadoCarga.estado === "error" && (
-        <div role="alert">
-          <p>{estadoCarga.mensaje}</p>
+        <div>
+          <Aviso mensaje={estadoCarga.mensaje} error={true} />
 
           <button onClick={reintentar}>
             Reintentar
@@ -167,22 +168,28 @@ function Catalogo() {
       )}
 
       {/* Comprobamos mediante el type guard si existen datos */}
+      {/* Aviso cuando no existen coincidencias */}
+      {esExito(estadoCarga) && visibles.length === 0 && (
+        <Aviso mensaje="No se encontraron héroes" />
+      )}
+
+      {/* Mostramos el contenido cuando la carga es exitosa */}
       {esExito(estadoCarga) && (
+
         <>
-          {/* Buscador de héroes */}
-          <input
-            type="text"
-            placeholder="Buscar héroe"
-            value={busqueda}
-            onChange={b => setBusqueda(b.target.value)}
-          />
-          {/* Filtro por rol */}
-          <input
-            type="text"
-            placeholder="Buscar por rol..."
-            value={rol}
-            onChange={e => setRol(e.target.value)}
-          />
+          <Formulario>
+            <Filtro
+              etiqueta="Nombre"
+              valor={busqueda}
+              onCambio={setBusqueda}
+            />
+
+            <Filtro
+              etiqueta="Rol"
+              valor={rol}
+              onCambio={setRol}
+            />
+          </Formulario>
 
           {/* Enlace para compartir los filtros */}
           <a href={enlace}>Compartir filtros</a>
@@ -195,6 +202,16 @@ function Catalogo() {
           <button onClick={mostrarMision}>
             Consultar misión
           </button>
+          {mision && (
+            <Dialogo
+              titulo={mision.nombre}
+              descripcion="Requisitos de la misión"
+              presupuesto={mision.presupuesto}
+              potencia={mision.objetivo}
+              plazas={`${ids.length}/4`}
+              roles={mision.rolesRequeridos}
+            />
+          )}
 
           <div className="catalogo">
             {visibles.map(heroe => (

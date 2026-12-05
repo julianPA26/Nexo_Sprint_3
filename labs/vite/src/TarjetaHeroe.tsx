@@ -1,5 +1,6 @@
 // Traemos el tipo Heroe definido en el dominio
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { Tarjeta } from "../../../packages/ui/components";
 
 // Componente encargado de mostrar un héroe
 export function TarjetaHeroe({
@@ -21,7 +22,7 @@ export function TarjetaHeroe({
     Velocidad: heroe.velocidad
   }
   return (
-    <article>
+    <Tarjeta>
       {heroe.arte && (
         <div
           className="retrato"
@@ -58,6 +59,6 @@ export function TarjetaHeroe({
           {reclutado ? "Reclutado" : "Reclutar"}
         </button>
       </div>
-    </article>
+    </Tarjeta>
   );
 }
