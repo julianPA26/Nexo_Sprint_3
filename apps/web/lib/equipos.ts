@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { obtenerDB } from "./db";
 
-// Validamos los datos que llegan del navegador
+// Validamos los datos recibidos
 export const esquemaEquipo = z
   .object({
     nombre: z.string().trim().min(1).max(100),
@@ -17,7 +17,6 @@ export const esquemaEquipo = z
   })
   .strict();
 
-// Para editar no es obligatorio enviar todos los campos
 export const esquemaCambios = esquemaEquipo
   .partial()
   .refine((datos) => Object.keys(datos).length > 0, {
@@ -26,7 +25,7 @@ export const esquemaCambios = esquemaEquipo
 
 type DatosEquipo = z.infer<typeof esquemaEquipo>;
 
-// Convertimos una fila de SQLite en un objeto
+// Convertimos una fila de SQLite
 function convertir(fila: Record<string, unknown>) {
   return {
     id: Number(fila.id),
@@ -36,27 +35,37 @@ function convertir(fila: Record<string, unknown>) {
   };
 }
 
-// SELECT: consultar todos los equipos
-export function listarEquipos() {
-  const filas = obtenerDB().prepare("SELECT * FROM equipos").all();
+// Consultamos únicamente los equipos del usuario
+export function listarEquipos(userId: string) {
+  const filas = obtenerDB()
+    .prepare("SELECT * FROM equipos WHERE user_id = ?")
+    .all(userId);
 
   return filas.map(convertir);
 }
 
-// SELECT: consultar un equipo por ID
-export function obtenerEquipo(id: number) {
+// Consultamos un equipo verificando su propietario
+export function obtenerEquipo(id: number, userId: string) {
   const fila = obtenerDB()
-    .prepare("SELECT * FROM equipos WHERE id = ?")
-    .get(id);
+    .prepare("SELECT * FROM equipos WHERE id = ? AND user_id = ?")
+    .get(id, userId);
 
   return fila ? convertir(fila) : null;
 }
 
-// INSERT: crear un equipo
-export function crearEquipo(datos: DatosEquipo) {
+// Creamos un equipo asociado al usuario
+export function crearEquipo(datos: DatosEquipo, userId: string) {
   const resultado = obtenerDB()
-    .prepare("INSERT INTO equipos (nombre, ids, mision_id) VALUES (?, ?, ?)")
-    .run(datos.nombre, JSON.stringify(datos.ids), datos.misionId ?? null);
+    .prepare(
+      `INSERT INTO equipos (nombre, ids, mision_id, user_id)
+       VALUES (?, ?, ?, ?)`,
+    )
+    .run(
+      datos.nombre,
+      JSON.stringify(datos.ids),
+      datos.misionId ?? null,
+      userId,
+    );
 
   return {
     id: Number(resultado.lastInsertRowid),
@@ -66,9 +75,13 @@ export function crearEquipo(datos: DatosEquipo) {
   };
 }
 
-// UPDATE: modificar un equipo
-export function actualizarEquipo(id: number, cambios: Partial<DatosEquipo>) {
-  const actual = obtenerEquipo(id);
+// Modificamos únicamente equipos propios
+export function actualizarEquipo(
+  id: number,
+  cambios: Partial<DatosEquipo>,
+  userId: string,
+) {
+  const actual = obtenerEquipo(id, userId);
 
   if (!actual) return null;
 
@@ -79,18 +92,20 @@ export function actualizarEquipo(id: number, cambios: Partial<DatosEquipo>) {
 
   obtenerDB()
     .prepare(
-      "UPDATE equipos SET nombre = ?, ids = ?, mision_id = ? WHERE id = ?",
+      `UPDATE equipos
+       SET nombre = ?, ids = ?, mision_id = ?
+       WHERE id = ? AND user_id = ?`,
     )
-    .run(nuevo.nombre, JSON.stringify(nuevo.ids), nuevo.misionId, id);
+    .run(nuevo.nombre, JSON.stringify(nuevo.ids), nuevo.misionId, id, userId);
 
   return nuevo;
 }
 
-// DELETE: eliminar un equipo
-export function eliminarEquipo(id: number) {
+// Eliminamos únicamente equipos propios
+export function eliminarEquipo(id: number, userId: string) {
   const resultado = obtenerDB()
-    .prepare("DELETE FROM equipos WHERE id = ?")
-    .run(id);
+    .prepare("DELETE FROM equipos WHERE id = ? AND user_id = ?")
+    .run(id, userId);
 
   return Number(resultado.changes) > 0;
 }

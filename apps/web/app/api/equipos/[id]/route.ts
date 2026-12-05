@@ -5,13 +5,14 @@ import {
   esquemaCambios,
 } from "../../../../lib/equipos";
 
+import { obtenerUsuario } from "../../../../lib/auth";
+
 export const runtime = "nodejs";
 
 type Contexto = {
   params: Promise<{ id: string }>;
 };
 
-// Recuperamos y validamos el ID de la URL
 async function leerId(contexto: Contexto) {
   const { id } = await contexto.params;
   const numero = Number(id);
@@ -19,15 +20,21 @@ async function leerId(contexto: Contexto) {
   return Number.isSafeInteger(numero) && numero > 0 ? numero : null;
 }
 
-// Consultamos un equipo
+// Consultar equipo
 export async function GET(_request: Request, contexto: Contexto) {
+  const usuario = await obtenerUsuario();
+
+  if (!usuario) {
+    return Response.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const id = await leerId(contexto);
 
   if (id === null) {
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  const equipo = obtenerEquipo(id);
+  const equipo = obtenerEquipo(id, usuario.id);
 
   if (!equipo) {
     return Response.json({ error: "Equipo no encontrado" }, { status: 404 });
@@ -36,8 +43,14 @@ export async function GET(_request: Request, contexto: Contexto) {
   return Response.json(equipo);
 }
 
-// Modificamos un equipo
+// Modificar equipo
 export async function PATCH(request: Request, contexto: Contexto) {
+  const usuario = await obtenerUsuario();
+
+  if (!usuario) {
+    return Response.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const id = await leerId(contexto);
 
   if (id === null) {
@@ -51,7 +64,7 @@ export async function PATCH(request: Request, contexto: Contexto) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }
 
-  const equipo = actualizarEquipo(id, resultado.data);
+  const equipo = actualizarEquipo(id, resultado.data, usuario.id);
 
   if (!equipo) {
     return Response.json({ error: "Equipo no encontrado" }, { status: 404 });
@@ -60,18 +73,23 @@ export async function PATCH(request: Request, contexto: Contexto) {
   return Response.json(equipo);
 }
 
-// Eliminamos un equipo
+// Eliminar equipo
 export async function DELETE(_request: Request, contexto: Contexto) {
+  const usuario = await obtenerUsuario();
+
+  if (!usuario) {
+    return Response.json({ error: "No autenticado" }, { status: 401 });
+  }
+
   const id = await leerId(contexto);
 
   if (id === null) {
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  if (!eliminarEquipo(id)) {
+  if (!eliminarEquipo(id, usuario.id)) {
     return Response.json({ error: "Equipo no encontrado" }, { status: 404 });
   }
 
-  // Una respuesta 204 no debe tener cuerpo
   return new Response(null, { status: 204 });
 }
