@@ -3,8 +3,7 @@ export type EntradaEquipo = {
   integrantes: number[];
 };
 
-export const API =
-  "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+export const API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 
 // Comprobamos la respuesta HTTP
 async function procesarRespuesta(respuesta: Response) {
@@ -22,13 +21,23 @@ async function procesarRespuesta(respuesta: Response) {
 
 // Consultamos una página de héroes
 export async function obtenerHeroes(pagina: number) {
-  const respuesta = await fetch(`${API}/heroes?pagina=${pagina}`, {
-    method: "GET",
-  });
+  const inicio = performance.now();
 
-  return procesarRespuesta(respuesta);
+  try {
+    const respuesta = await fetch(`${API}/heroes?pagina=${pagina}`, {
+      method: "GET",
+      cache: "no-store",
+    });
+
+    return await procesarRespuesta(respuesta);
+  } finally {
+    console.log(
+      `GET héroes página ${pagina}: ${(performance.now() - inicio).toFixed(
+        2,
+      )} ms`,
+    );
+  }
 }
-
 // Consultamos un héroe por su ID
 export async function obtenerHeroe(id: number) {
   const respuesta = await fetch(`${API}/heroes/${id}`, {
