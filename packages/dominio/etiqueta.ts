@@ -8,5 +8,5 @@ export function etiquetaMision(mision?: {
   // Obtenemos el presupuesto o el defecto 100
   const presupuesto = mision?.presupuesto ?? 100;
 
-  return { nombre, presupuesto};
+  return { nombre, presupuesto };
 }

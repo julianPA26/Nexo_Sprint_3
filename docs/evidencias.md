@@ -204,3 +204,16 @@ Archivo y símbolo:
 Prueba o captura:
 Qué aprendí:
 Pendiente:
+
+
+## Paso 13 - Tooling y flujo de desarrollo
+
+- Rama: feature/paso-13
+- Pull Request: https://github.com/julianPA26/Nexo_Sprint_3/pull/13
+- ESLint configurado sin errores ni advertencias.
+- Prettier configurado correctamente.
+- Alias @ configurado en Vite y TypeScript.
+- Archivo .env.example sin secretos.
+- Prueba de error deliberado realizada y corregida.
+- Revisión propia registrada mediante un comentario en el Pull Request.
+

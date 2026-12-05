@@ -6,7 +6,7 @@ import { Tarjeta } from "../../../packages/ui/components";
 export function TarjetaHeroe({
   heroe,
   onReclutar,
-  reclutado
+  reclutado,
 }: {
   heroe: Heroe;
   onReclutar: (heroe: Heroe) => void;
@@ -19,8 +19,8 @@ export function TarjetaHeroe({
   const estadisticas = {
     Fuerza: heroe.fuerza,
     Inteligencia: heroe.inteligencia,
-    Velocidad: heroe.velocidad
-  }
+    Velocidad: heroe.velocidad,
+  };
   return (
     <Tarjeta>
       {heroe.arte && (
@@ -46,16 +46,15 @@ export function TarjetaHeroe({
         <p>{heroe.coste} créditos</p>
 
         {Object.entries(estadisticas).map(([nombre, valor]) => (
-          <p key={nombre}>{nombre}: {valor}</p>
+          <p key={nombre}>
+            {nombre}: {valor}
+          </p>
         ))}
 
         {/*Y Creamos el codigo De onClick para reclutar el heroe
         Mas adelante diria que es asi que la tocarlo cambie a reclutado y
         se lo pasamos de estado con UseState*/}
-        <button
-          disabled={reclutado}
-          onClick={() => onReclutar(heroe)}
-        >
+        <button disabled={reclutado} onClick={() => onReclutar(heroe)}>
           {reclutado ? "Reclutado" : "Reclutar"}
         </button>
       </div>

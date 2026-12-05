@@ -21,8 +21,6 @@ export function useCatalogo(url: string) {
   useEffect(() => {
     const controller = new AbortController();
 
-    setEstadoCarga({ estado: "cargando" });
-
     // Cargamos los recursos simultáneamente
     Promise.all([
       cargarJSON<unknown>(url + "/catalogo", controller.signal),
@@ -73,6 +71,7 @@ export function useCatalogo(url: string) {
 
   // Solicitamos nuevamente los datos
   function reintentar() {
+    setEstadoCarga({ estado: "cargando" });
     setIntento((n) => n + 1);
   }
 

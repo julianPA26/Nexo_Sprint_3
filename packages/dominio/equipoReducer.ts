@@ -4,10 +4,9 @@ export type Accion =
   | { tipo: "vaciar" };
 
 export function equipoReducer(estado: number[], accion: Accion): number[] {
-
   switch (accion.tipo) {
     case "añadir":
-      //Con est if evitamos duplicados y mayores a cuatro integrantes 
+      //Con est if evitamos duplicados y mayores a cuatro integrantes
       if (estado.includes(accion.id) || estado.length >= 4) {
         return estado;
       }

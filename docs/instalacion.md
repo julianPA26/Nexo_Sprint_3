@@ -1,5 +1,3 @@
-
-
 # Gestor Elegido: NPM
 
 Motivo:
@@ -12,7 +10,7 @@ Instalación reproducible con npm: npm ci
 Equivalente en pnpm: pnpm install --frozen-lockfile
 Equivalente en Yarn moderno: yarn install --immutable
 
-Versión de Node utilizada: v24.19.0 
+Versión de Node utilizada: v24.19.0
 
 # Instalación inicial
 
@@ -66,15 +64,15 @@ pero no se ejecutarán en este proyecto.
 npm run dev
 ```
 
-Este comando inicia el servidor de desarrollo de Vite. Permite ver lo que vamos haciendo en la 
+Este comando inicia el servidor de desarrollo de Vite. Permite ver lo que vamos haciendo en la
 página, a la par en un navegador web.
- 
- # Los otros comandos para iniciara si estamos utilizando YARN y PNPM
 
- ```bash
- yarn run dev
- ```
+# Los otros comandos para iniciara si estamos utilizando YARN y PNPM
 
- ```bash
- pnpm run dev
- ```
+```bash
+yarn run dev
+```
+
+```bash
+pnpm run dev
+```
