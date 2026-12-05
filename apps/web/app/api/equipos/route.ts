@@ -2,6 +2,8 @@ import {
   listarEquipos,
   crearEquipo,
   esquemaEquipo,
+  leerEntrada,
+  validarReglasServidor,
 } from "../../../lib/equipos";
 
 import { obtenerUsuario } from "../../../lib/auth";
@@ -30,11 +32,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "No autenticado" }, { status: 401 });
   }
 
-  const datos = await request.json().catch(() => null);
+  const datos = await leerEntrada(request).catch(() => null);
   const resultado = esquemaEquipo.safeParse(datos);
 
   if (!resultado.success) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
+  }
+
+  const errorReglas = await validarReglasServidor(resultado.data);
+
+  if (errorReglas) {
+    return errorReglas;
   }
 
   // El propietario se obtiene desde la sesión

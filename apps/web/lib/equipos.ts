@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { obtenerDB } from "./db";
+import { crearEsquemaEquipo } from "./formulario";
+import { obtenerHeroes, obtenerMisiones } from "../app/datos";
 
 // Validamos los datos recibidos
 export const esquemaEquipo = z
@@ -108,4 +110,66 @@ export function eliminarEquipo(id: number, userId: string) {
     .run(id, userId);
 
   return Number(resultado.changes) > 0;
+}
+// Recibimos FormData o JSON
+export async function leerEntrada(request: Request) {
+  const tipo = request.headers.get("content-type") ?? "";
+
+  if (
+    tipo.includes("multipart/form-data") ||
+    tipo.includes("application/x-www-form-urlencoded")
+  ) {
+    const formulario = await request.formData();
+
+    return {
+      nombre: formulario.get("nombre"),
+
+      // Convertimos los IDs de texto a números
+      ids: formulario
+        .getAll("integrantes")
+        .map((id) => (typeof id === "string" ? Number(id) : NaN)),
+
+      misionId: Number(formulario.get("misionId")),
+    };
+  }
+
+  return request.json();
+}
+
+// Validamos utilizando los datos reales del servidor
+export async function validarReglasServidor(datos: {
+  nombre: string;
+  ids: number[];
+  misionId?: number | null;
+}) {
+  try {
+    const [heroes, misiones] = await Promise.all([
+      obtenerHeroes(),
+      obtenerMisiones(),
+    ]);
+
+    const esquema = crearEsquemaEquipo(heroes, misiones);
+
+    const resultado = esquema.safeParse({
+      nombre: datos.nombre,
+      integrantes: datos.ids.map((id) => ({ id })),
+      misionId: datos.misionId ?? 0,
+    });
+
+    if (!resultado.success) {
+      return Response.json(
+        {
+          error: resultado.error.issues.map((e) => e.message).join(". "),
+        },
+        { status: 400 },
+      );
+    }
+
+    return null;
+  } catch {
+    return Response.json(
+      { error: "No se pudo comprobar el catálogo" },
+      { status: 502 },
+    );
+  }
 }

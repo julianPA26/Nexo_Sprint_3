@@ -2,6 +2,8 @@ import { cargarPaginas } from "../../../packages/dominio/paginar";
 import { cargarJSON } from "../../../packages/dominio/cargar";
 import { esquemaHeroe } from "../../../packages/dominio/validaciones";
 import type { Heroe } from "../../../packages/dominio/tipos";
+import { esquemaMision } from "../../../packages/dominio/validaciones";
+import type { Mision } from "../../../packages/dominio/tipos";
 
 const API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
 
@@ -28,4 +30,10 @@ export async function obtenerHeroe(id: number) {
   const datos = await cargarJSON<unknown>(`${API}/heroes/${id}`);
 
   return esquemaHeroe.parse(datos);
+}
+
+export async function obtenerMisiones() {
+  return cargarPaginas<Mision>(`${API}/misiones`, undefined, (dato) =>
+    esquemaMision.parse(dato),
+  );
 }
