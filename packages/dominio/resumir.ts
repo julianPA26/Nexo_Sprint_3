@@ -1,19 +1,37 @@
 import type { Heroe } from "./tipos";
 
-export function resumirEquipo(equipo: Heroe[]) {
-  //Acumular con reduce el coste de toso los heroes
-  const coste = equipo.reduce((acumulador, c) => acumulador + c.coste, 0);
+export type Media = (
+  fuerza: number,
+  inteligencia: number,
+  velocidad: number,
+) => number;
 
-  // Sumamso las estadisticas de todos los heroes
-  const potencia = Math.round(
-    equipo.reduce(
-      (acumulador, p) => acumulador + p.fuerza + p.inteligencia + p.velocidad,
-      0,
-    ) / 3,
+// Implementación tradicional en JavaScript
+export function mediaJS(
+  fuerza: number,
+  inteligencia: number,
+  velocidad: number,
+) {
+  return (fuerza + inteligencia + velocidad) / 3;
+}
+
+// Calculamos la potencia total
+export function calcularPotencia(equipo: Heroe[], media: Media = mediaJS) {
+  const total = equipo.reduce(
+    (acumulado, h) => acumulado + media(h.fuerza, h.inteligencia, h.velocidad),
+    0,
   );
 
-  //Los roles sin repeticiones con Set
-  const roles = [...new Set(equipo.map((h) => h.rol))];
+  // Redondeamos únicamente al final
+  return Math.round(total);
+}
 
-  return { coste, potencia, roles };
+export function resumirEquipo(equipo: Heroe[], media: Media = mediaJS) {
+  return {
+    coste: equipo.reduce((total, h) => total + h.coste, 0),
+
+    potencia: calcularPotencia(equipo, media),
+
+    roles: [...new Set(equipo.map((h) => h.rol))],
+  };
 }
