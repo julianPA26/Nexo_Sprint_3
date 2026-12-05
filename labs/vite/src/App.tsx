@@ -19,14 +19,11 @@ import { Dialogo } from "@/Dialogo";
 import "../../../packages/ui/tokens.css";
 import { Filtro, Formulario } from "../../../packages/ui/components";
 import { EstadoCatalogo } from "@/EstadoCatalogo";
-import {
-  cargarPotencia,
-  medirPotencia,
-  type MotorPotencia,
-} from "@/potencia";
+import { cargarPotencia, medirPotencia, type MotorPotencia } from "@/potencia";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "@/TarjetaHeroe";
+import { normalizarIds } from "../../../packages/dominio/normalizarIds";
 
 // Compartimos los IDs del equipo y las acciones del reducer
 const EquipoContext = createContext<{
@@ -60,8 +57,6 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
   // Calculamos el resumen
   const resumen = resumirEquipo(equipo, motor.media);
   const totalCreditos = sumarCreditos(...equipo.map((h) => h.coste));
-
-
 
   useEffect(() => {
     let activo = true;
@@ -136,8 +131,8 @@ function Catalogo() {
   // Filtramos los héroes por nombre y rol
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda).filter(
-      (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
-    )
+        (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
+      )
     : [];
 
   // Guardamos el resultado de consultar la misión
@@ -237,9 +232,13 @@ export function App() {
   // Estado global del equipo
   // Recuperamos los IDs guardados al iniciar
   const [ids, dispatch] = useReducer(equipoReducer, [], () => {
-    const guardado = localStorage.getItem("equipo");
+    try {
+      const guardado = localStorage.getItem("equipo");
 
-    return guardado ? JSON.parse(guardado) : [];
+      return guardado ? normalizarIds(JSON.parse(guardado)).slice(0, 4) : [];
+    } catch {
+      return [];
+    }
   });
 
   // Guardamos el equipo cada vez que cambia
