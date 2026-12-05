@@ -56,7 +56,12 @@ describe("Catálogo de héroes", () => {
 
     expect(screen.getByRole("status").textContent).toContain("Buscando");
 
-    expect(await screen.findByText("Raíz")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Raíz",
+        level: 3,
+      }),
+    ).toBeTruthy();
   });
 
   it("muestra un error cuando falla la API", async () => {
@@ -83,6 +88,11 @@ describe("Catálogo de héroes", () => {
 
     fireEvent.click(boton);
 
-    expect(await screen.findByText("Raíz")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Raíz",
+        level: 3,
+      }),
+    ).toBeTruthy();
   });
 });

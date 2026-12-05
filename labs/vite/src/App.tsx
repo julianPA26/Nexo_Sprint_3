@@ -17,7 +17,8 @@ import { useCatalogo } from "@/useCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
 import { Dialogo } from "@/Dialogo";
 import "../../../packages/ui/tokens.css";
-import { Filtro, Aviso, Formulario } from "../../../packages/ui/components";
+import { Filtro, Formulario } from "../../../packages/ui/components";
+import { EstadoCatalogo } from "@/EstadoCatalogo";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "@/TarjetaHeroe";
@@ -81,7 +82,7 @@ function Catalogo() {
     import.meta.env.VITE_API_URL ||
     "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
   // Obtenemos los datos mediante nuestro hook
-  const { estadoCarga, cargando, reintentar, misiones } = useCatalogo(url);
+  const { estadoCarga, reintentar, misiones } = useCatalogo(url);
 
   // Obtenemos el estado global del equipo
   const { ids, dispatch } = useEquipo();
@@ -146,24 +147,13 @@ function Catalogo() {
         <h1>NEXO - Reto 4</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
-      {/* Estado de carga */}
-      {cargando && <Aviso mensaje="Buscando Heroes"></Aviso>}
-
-      {/* Estado de error */}
-      {/* Estado de error */}
-      {estadoCarga.estado === "error" && (
-        <div>
-          <Aviso mensaje={estadoCarga.mensaje} error={true} />
-
-          <button onClick={reintentar}>Reintentar</button>
-        </div>
-      )}
-
-      {/* Comprobamos mediante el type guard si existen datos */}
-      {/* Aviso cuando no existen coincidencias */}
-      {esExito(estadoCarga) && visibles.length === 0 && (
-        <Aviso mensaje="No se encontraron héroes" />
-      )}
+      <EstadoCatalogo
+        estado={estadoCarga.estado === "exito" ? "listo" : estadoCarga.estado}
+        heroes={visibles}
+        error={estadoCarga.estado === "error" ? estadoCarga.mensaje : ""}
+        onReintentar={reintentar}
+        onSeleccionar={(id) => dispatch({ tipo: "añadir", id })}
+      />
 
       {/* Mostramos el contenido cuando la carga es exitosa */}
       {esExito(estadoCarga) && (
