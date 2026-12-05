@@ -18,6 +18,14 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Instalar dependencias Next.js
+        working-directory: apps/web
+        run: npm ci
+
+      - name: Instalar dependencias Signals
+        working-directory: labs/signals
+        run: npm ci
+
       - name: Revisar lint
         run: npm run lint
 
@@ -30,10 +38,6 @@ jobs:
       - name: Compilar proyecto
         run: npm run build
 
-      - name: Instalar dependencias Next.js
-        working-directory: apps/web
-        run: npm ci
-
       - name: Comprobar TypeScript Next.js
         working-directory: apps/web
         run: npx tsc --noEmit
@@ -41,10 +45,6 @@ jobs:
       - name: Compilar Next.js
         working-directory: apps/web
         run: npm run build
-
-      - name: Instalar dependencias Signals
-        working-directory: labs/signals
-        run: npm ci
 
       - name: Revisar lint Signals
         working-directory: labs/signals
