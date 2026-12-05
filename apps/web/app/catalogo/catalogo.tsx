@@ -7,6 +7,7 @@ import { Tarjeta } from "../../../../packages/ui/Tarjeta";
 import { Aviso } from "../../../../packages/ui/components";
 import { EnlaceHeroe } from "../../components/EnlaceHeroe";
 import { Planificador } from "./Planificador";
+import { actualizarCatalogo } from "./actions";
 
 export function Catalogo({
     heroes,
@@ -45,6 +46,11 @@ export function Catalogo({
             <h2>Catálogo de héroes</h2>
 
             <p>{total} héroes disponibles</p>
+            <form action={actualizarCatalogo}>
+                <button type="submit">
+                    Actualizar catálogo
+                </button>
+            </form>
 
             <label>
                 Nombre
