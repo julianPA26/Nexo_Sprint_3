@@ -4,26 +4,41 @@ import {
   esquemaEquipo,
 } from "../../../lib/equipos";
 
+import { obtenerUsuario } from "../../../lib/auth";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Consultamos todos los equipos
-export function GET() {
-  return Response.json(listarEquipos());
+// Consultar equipos
+export async function GET() {
+  const usuario = await obtenerUsuario();
+
+  // Verificamos la sesión
+  if (!usuario) {
+    return Response.json({ error: "No autenticado" }, { status: 401 });
+  }
+
+  // Consultamos únicamente sus equipos
+  return Response.json(listarEquipos(usuario.id));
 }
 
-// Creamos un equipo
+// Crear equipo
 export async function POST(request: Request) {
-  const datos = await request.json().catch(() => null);
+  const usuario = await obtenerUsuario();
 
+  if (!usuario) {
+    return Response.json({ error: "No autenticado" }, { status: 401 });
+  }
+
+  const datos = await request.json().catch(() => null);
   const resultado = esquemaEquipo.safeParse(datos);
 
-  // Comprobamos los datos recibidos
   if (!resultado.success) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
   }
 
-  const equipo = crearEquipo(resultado.data);
+  // El propietario se obtiene desde la sesión
+  const equipo = crearEquipo(resultado.data, usuario.id);
 
   return Response.json(equipo, {
     status: 201,
