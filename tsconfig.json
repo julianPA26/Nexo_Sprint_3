@@ -14,5 +14,5 @@
       "@/*": ["./labs/vite/src/*"]
     }
   },
-  "include": ["labs/vite/src", "packages/dominio", "labs/vite/vite.config.ts"]
+  "include": ["labs/vite/src", "packages/dominio", "labs/vite/vite.config.ts", "tests"]
 }

@@ -11,7 +11,7 @@ import type { Accion } from "../../../packages/dominio/equipoReducer";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { esExito } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
-import { resumirEquipo } from "../../../packages/dominio/resumir";
+import { resumirEquipo, mediaJS } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
 import { useCatalogo } from "@/useCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
@@ -19,6 +19,11 @@ import { Dialogo } from "@/Dialogo";
 import "../../../packages/ui/tokens.css";
 import { Filtro, Formulario } from "../../../packages/ui/components";
 import { EstadoCatalogo } from "@/EstadoCatalogo";
+import {
+  cargarPotencia,
+  medirPotencia,
+  type MotorPotencia,
+} from "@/potencia";
 
 //Como he dicho en el otro archivo lo importamos
 import { TarjetaHeroe } from "@/TarjetaHeroe";
@@ -41,6 +46,11 @@ function useEquipo() {
 }
 
 function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
+  const [motor, setMotor] = useState<MotorPotencia>({
+    media: mediaJS,
+    origen: "JavaScript",
+    cargaMs: 0,
+  });
   // Obtenemos los IDs del contexto
   const { ids, dispatch } = useEquipo();
 
@@ -48,13 +58,37 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
   const equipo = heroes.filter((h) => ids.includes(h.id));
 
   // Calculamos el resumen
-  const resumen = resumirEquipo(equipo);
+  const resumen = resumirEquipo(equipo, motor.media);
   const totalCreditos = sumarCreditos(...equipo.map((h) => h.coste));
+
+
+
+  useEffect(() => {
+    let activo = true;
+
+    cargarPotencia().then((resultado) => {
+      if (activo) {
+        setMotor(resultado);
+      }
+    });
+
+    return () => {
+      activo = false;
+    };
+  }, []);
 
   return (
     <>
       <h2>Integrantes: {equipo.length}/4</h2>
       <p>Coste total: {totalCreditos} créditos</p>
+      <p>Motor de potencia: {motor.origen}</p>
+
+      <button
+        disabled={equipo.length === 0 || motor.origen !== "WASM"}
+        onClick={() => medirPotencia(equipo, motor)}
+      >
+        Comparar rendimiento
+      </button>
       <p>Potencia total: {resumen.potencia}</p>
       <p>Roles: {resumen.roles.join(", ")}</p>
 
@@ -102,8 +136,8 @@ function Catalogo() {
   // Filtramos los héroes por nombre y rol
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda).filter(
-        (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
-      )
+      (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
+    )
     : [];
 
   // Guardamos el resultado de consultar la misión
