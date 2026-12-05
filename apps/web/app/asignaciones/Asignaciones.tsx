@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSesion } from "../SesionContext";
 import type { Mision } from "../../../../packages/dominio/tipos";
+import { asignarEquipo } from "../../lib/consultas";
 
 import {
     listarEquipos,
@@ -122,7 +123,11 @@ function GestionAsignaciones({
 
         try {
             if (!seleccionada) {
-                await crearAsignacion(token, { equipoId, misionId });
+                if (operacion === "graphql") {
+                    await asignarEquipo(token, { equipoId, misionId });
+                } else {
+                    await crearAsignacion(token, { equipoId, misionId });
+                }
             } else if (operacion === "actualizar") {
                 await actualizarAsignacion(token, seleccionada.id, {
                     misionId,
@@ -236,7 +241,15 @@ function GestionAsignaciones({
                             </button>
                         </>
                     ) : (
-                        <button type="submit">Crear asignación</button>
+                        <>
+                            <button type="submit" value="rest">
+                                Crear asignación (REST)
+                            </button>
+
+                            <button type="submit" value="graphql">
+                                Asignar equipo (GraphQL)
+                            </button>
+                        </>
                     )}
                 </fieldset>
             </form>
