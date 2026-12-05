@@ -4,6 +4,7 @@ import { Planificador } from "./Planificador";
 import { Tarjeta } from "../../../../packages/ui/Tarjeta";
 import { Aviso } from "../../../../packages/ui/components";
 import { filtrarHeroes } from "../../../../packages/dominio/filtrar";
+import { EnlaceHeroe } from "../../components/EnlaceHeroe";
 
 // Renderizamos el catálogo en cada petición
 export const dynamic = "force-dynamic";
@@ -39,7 +40,7 @@ export default async function CatalogoPage({
             <div className="catalogo">
                 {visibles.map((heroe) => (
                     <Tarjeta key={heroe.id}>
-                        <h3>{heroe.nombre}</h3>
+                        <h3><EnlaceHeroe heroe={heroe}></EnlaceHeroe></h3>
                         <p>Rol: {heroe.rol}</p>
                         <p>Coste: {heroe.coste} créditos</p>
 
