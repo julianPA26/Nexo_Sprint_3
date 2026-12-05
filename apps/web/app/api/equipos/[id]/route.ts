@@ -3,6 +3,8 @@ import {
   actualizarEquipo,
   eliminarEquipo,
   esquemaCambios,
+  leerEntrada,
+  validarReglasServidor,
 } from "../../../../lib/equipos";
 
 import { obtenerUsuario } from "../../../../lib/auth";
@@ -57,11 +59,29 @@ export async function PATCH(request: Request, contexto: Contexto) {
     return Response.json({ error: "ID inválido" }, { status: 400 });
   }
 
-  const datos = await request.json().catch(() => null);
+  const datos = await leerEntrada(request).catch(() => null);
   const resultado = esquemaCambios.safeParse(datos);
 
   if (!resultado.success) {
     return Response.json({ error: "Datos inválidos" }, { status: 400 });
+  }
+  // Comprobamos la propiedad del equipo
+  const actual = obtenerEquipo(id, usuario.id);
+
+  if (!actual) {
+    return Response.json({ error: "Equipo no encontrado" }, { status: 404 });
+  }
+
+  // Combinamos los datos anteriores con los nuevos
+  const nuevo = {
+    ...actual,
+    ...resultado.data,
+  };
+
+  const errorReglas = await validarReglasServidor(nuevo);
+
+  if (errorReglas) {
+    return errorReglas;
   }
 
   const equipo = actualizarEquipo(id, resultado.data, usuario.id);
