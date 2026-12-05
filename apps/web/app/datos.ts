@@ -11,6 +11,8 @@ import {
   obtenerHeroe as consultarHeroe,
 } from "../lib/servicios";
 
+import { z } from "zod";
+
 const API_MISIONES = API;
 
 // Consultamos todos los héroes
@@ -56,5 +58,18 @@ export async function obtenerHeroe(id: number) {
 export async function obtenerMisiones() {
   return cargarPaginas<Mision>(`${API_MISIONES}/misiones`, undefined, (dato) =>
     esquemaMision.parse(dato),
+  );
+}
+
+const esquemaLugar = z.object({
+  id: z.number().int().positive(),
+  nombre: z.string().optional(),
+});
+
+export type Lugar = z.infer<typeof esquemaLugar>;
+
+export async function obtenerLugares() {
+  return cargarPaginas<Lugar>(`${API}/lugares`, undefined, (dato) =>
+    esquemaLugar.parse(dato),
   );
 }

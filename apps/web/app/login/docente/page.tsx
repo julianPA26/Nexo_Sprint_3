@@ -1,41 +1,56 @@
-import { cookies } from "next/headers";
-import { autenticar, salir } from "./actions";
-import {
-    listarEquipos,
-    type Equipo,
-} from "../../../lib/operaciones";
+"use client";
 
-export const dynamic = "force-dynamic";
+import { useSesion } from "../../SesionContext";
+import type { FormEvent } from "react";
 
-export default async function SesionDocente({
-    searchParams,
-}: {
-    searchParams: Promise<{ error?: string }>;
-}) {
-    const parametros = await searchParams;
-    const almacen = await cookies();
-    const token = almacen.get("token_docente")?.value;
+export default function LoginDocente() {
+    const {
+        sesion,
+        ocupado,
+        error,
+        entrar,
+        consultarUsuario,
+        salir,
+    } = useSesion();
 
-    let equipos: Equipo[] | null = null;
-    let error = parametros.error ?? "";
+    async function enviar(evento: FormEvent<HTMLFormElement>) {
+        evento.preventDefault();
 
-    // Consultamos los equipos de la cuenta
-    if (token) {
-        try {
-            equipos = await listarEquipos(token);
-        } catch (e) {
-            error = e instanceof Error ? e.message : "Error de conexión";
-        }
+        const formulario = new FormData(evento.currentTarget);
+
+        const datos = {
+            usuario: String(formulario.get("usuario")),
+            clave: String(formulario.get("clave")),
+        };
+
+        const boton = (evento.nativeEvent as SubmitEvent).submitter;
+
+        const registro = boton?.getAttribute("value") === "registro";
+
+        await entrar(datos, registro);
     }
 
     return (
         <>
-            <h2>Sesión API docente</h2>
+            <h2>Inicio de sesión</h2>
 
             {error && <p role="alert">{error}</p>}
 
-            {equipos === null ? (
-                <form action={autenticar}>
+            {sesion ? (
+                <>
+                    <p>Usuario: {sesion.usuario.usuario}</p>
+                    <p>Rol: {sesion.usuario.rol}</p>
+
+                    <button onClick={consultarUsuario} disabled={ocupado}>
+                        Comprobar sesión
+                    </button>
+
+                    <button onClick={salir} disabled={ocupado}>
+                        Cerrar sesión
+                    </button>
+                </>
+            ) : (
+                <form onSubmit={enviar}>
                     <label>
                         Usuario
                         <input name="usuario" required />
@@ -43,47 +58,20 @@ export default async function SesionDocente({
 
                     <label>
                         Contraseña
-                        <input
-                            name="clave"
-                            type="password"
-                            minLength={10}
-                            required
-                        />
+                        <input name="clave" type="password" required />
                     </label>
 
-                    <button name="operacion" value="login">
+                    <button type="submit" value="login" disabled={ocupado}>
                         Iniciar sesión
                     </button>
 
-                    <button name="operacion" value="registro">
+                    <button type="submit" value="registro" disabled={ocupado}>
                         Registrarse
                     </button>
                 </form>
-            ) : (
-                <>
-                    <p role="status">Sesión iniciada correctamente</p>
-
-                    <h3>Mis equipos</h3>
-
-                    {equipos.length === 0 && (
-                        <p>No tienes equipos guardados</p>
-                    )}
-
-                    {equipos.map((equipo) => (
-                        <article key={equipo.id} className="ficha">
-                            <h3>{equipo.nombre}</h3>
-                            <p>Coste: {equipo.coste}</p>
-                            <p>Potencia: {equipo.potencia}</p>
-                        </article>
-                    ))}
-                </>
             )}
 
-            {token && (
-                <form action={salir}>
-                    <button>Cerrar sesión</button>
-                </form>
-            )}
+            {ocupado && <p role="status">Procesando...</p>}
         </>
     );
 }

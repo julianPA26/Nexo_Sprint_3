@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EquipoProvider } from "./equipo";
 import "../../../packages/ui/tokens.css";
 import "./globals.css";
+import { SesionProvider } from "./SesionContext";
 
 export default function RootLayout({
   children,
@@ -26,9 +27,12 @@ export default function RootLayout({
           </nav>
         </header>
 
-        <EquipoProvider>
-          <main>{children}</main>
-        </EquipoProvider>
+
+        <SesionProvider>
+          <EquipoProvider>
+            <main>{children}</main>
+          </EquipoProvider>
+        </SesionProvider>
       </body>
     </html>
   );
