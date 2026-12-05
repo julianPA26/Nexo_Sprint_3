@@ -43,7 +43,11 @@ export function Misiones({
 
             {misiones.map((mision) => (
                 <article key={mision.id} className="ficha">
-                    <h3>{mision.nombre}</h3>
+                    <h3>
+                        <Link href={`/misiones/${mision.id}`}>
+                            {mision.nombre}
+                        </Link>
+                    </h3>
                     <p>Presupuesto: {mision.presupuesto} créditos</p>
                     <p>Potencia requerida: {mision.objetivo}</p>
                     <p>Roles: {mision.rolesRequeridos.join(", ")}</p>
