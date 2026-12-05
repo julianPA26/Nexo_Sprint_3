@@ -11,7 +11,7 @@ import {
   obtenerHeroe as consultarHeroe,
 } from "../lib/servicios";
 
-const API_MISIONES = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+const API_MISIONES = API;
 
 // Consultamos todos los héroes
 export async function obtenerHeroes() {
