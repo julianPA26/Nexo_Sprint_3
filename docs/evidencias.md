@@ -205,7 +205,6 @@ Prueba o captura:
 Qué aprendí:
 Pendiente:
 
-
 ## Paso 13 - Tooling y flujo de desarrollo
 
 - Rama: feature/paso-13
@@ -216,4 +215,3 @@ Pendiente:
 - Archivo .env.example sin secretos.
 - Prueba de error deliberado realizada y corregida.
 - Revisión propia registrada mediante un comentario en el Pull Request.
-
