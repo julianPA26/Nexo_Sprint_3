@@ -1,8 +1,6 @@
-
 import type { Heroe } from "./tipos";
 
 export function reclutar(equipo: Heroe[], heroe: Heroe): Heroe[] {
-
   // Comprobamos si el equipo ya tiene cuatro integrantes
   if (equipo.length >= 4) {
     return equipo;
@@ -18,7 +16,6 @@ export function reclutar(equipo: Heroe[], heroe: Heroe): Heroe[] {
 }
 
 export function sumarCreditos(...costes: number[]): number {
-    
   // Sumamos todos los costes recibidos
   return costes.reduce((acumulador, coste) => acumulador + coste, 0);
 }

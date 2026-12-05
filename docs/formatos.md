@@ -1,4 +1,3 @@
-
 # Paso 11 - Formatos de intercambio
 
 ## JSON
@@ -24,4 +23,4 @@ Permite recopilar los datos de un formulario.
 - Limitación: sus valores son texto o archivos, no objetos
   anidados directamente.
 
-La pagina dice que su  implementación se realizará en el paso de formularios.
+La pagina dice que su implementación se realizará en el paso de formularios.

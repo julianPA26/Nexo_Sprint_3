@@ -8,4 +8,3 @@ export const filtrarHeroes = (heroes: Heroe[], texto: string): Heroe[] => {
     heroe.nombre.toLowerCase().includes(busqueda),
   );
 };
-

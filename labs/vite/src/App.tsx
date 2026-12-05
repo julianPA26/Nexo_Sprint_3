@@ -1,4 +1,10 @@
-import { useState, useReducer, createContext, useContext, useEffect } from "react";
+import {
+  useState,
+  useReducer,
+  createContext,
+  useContext,
+  useEffect,
+} from "react";
 import type { Dispatch } from "react";
 import { equipoReducer } from "../../../packages/dominio/equipoReducer";
 import type { Accion } from "../../../packages/dominio/equipoReducer";
@@ -7,15 +13,14 @@ import { esExito } from "../../../packages/dominio/estado";
 import { filtrarHeroes } from "../../../packages/dominio/filtrar";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import { sumarCreditos } from "../../../packages/dominio/reclutar";
-import { useCatalogo } from "./useCatalogo";
+import { useCatalogo } from "@/useCatalogo";
 import { serializarFiltros } from "../../../packages/dominio/filtros";
-import { Dialogo } from "./Dialogo";
+import { Dialogo } from "@/Dialogo";
 import "../../../packages/ui/tokens.css";
 import { Filtro, Aviso, Formulario } from "../../../packages/ui/components";
 
 //Como he dicho en el otro archivo lo importamos
-import { TarjetaHeroe } from "./TarjetaHeroe";
-
+import { TarjetaHeroe } from "@/TarjetaHeroe";
 
 // Compartimos los IDs del equipo y las acciones del reducer
 const EquipoContext = createContext<{
@@ -35,16 +40,15 @@ function useEquipo() {
 }
 
 function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
-
   // Obtenemos los IDs del contexto
   const { ids, dispatch } = useEquipo();
 
   // Obtenemos los héroes que pertenecen al equipo
-  const equipo = heroes.filter(h => ids.includes(h.id));
+  const equipo = heroes.filter((h) => ids.includes(h.id));
 
   // Calculamos el resumen
   const resumen = resumirEquipo(equipo);
-  const totalCreditos = sumarCreditos(...equipo.map(h => h.coste));
+  const totalCreditos = sumarCreditos(...equipo.map((h) => h.coste));
 
   return (
     <>
@@ -54,13 +58,11 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
       <p>Roles: {resumen.roles.join(", ")}</p>
 
       {/* Mostramos los integrantes del equipo */}
-      {equipo.map(h => (
+      {equipo.map((h) => (
         <div key={h.id}>
           {h.nombre}
 
-          <button onClick={() =>
-            dispatch({ tipo: "retirar", id: h.id })
-          }>
+          <button onClick={() => dispatch({ tipo: "retirar", id: h.id })}>
             Retirar
           </button>
         </div>
@@ -74,13 +76,12 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
   );
 }
 function Catalogo() {
-
   // Dirección base de nuestra API
-  const url = import.meta.env.VITE_API_URL ||
+  const url =
+    import.meta.env.VITE_API_URL ||
     "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
   // Obtenemos los datos mediante nuestro hook
   const { estadoCarga, cargando, reintentar, misiones } = useCatalogo(url);
-
 
   // Obtenemos el estado global del equipo
   const { ids, dispatch } = useEquipo();
@@ -100,14 +101,14 @@ function Catalogo() {
   // Filtramos los héroes por nombre y rol
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda).filter(
-      h => rol === "" || h.rol.toLowerCase() === rol.toLowerCase()
-    )
+        (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
+      )
     : [];
 
   // Guardamos el resultado de consultar la misión
   const [etiqueta, setEtiqueta] = useState({
     nombre: "Sin misión",
-    presupuesto: 100
+    presupuesto: 100,
   });
   // Generamos la consulta con los filtros actuales
   const consulta = serializarFiltros(busqueda, rol);
@@ -121,27 +122,22 @@ function Catalogo() {
     window.history.replaceState(null, "", enlace);
   }, [enlace]);
 
-
-
   // Enviamos únicamente el ID del héroe
   function reclutarHeroe(heroe: Heroe) {
     dispatch({
       tipo: "añadir",
-      id: heroe.id
+      id: heroe.id,
     });
   }
 
   async function mostrarMision() {
     if (!mision) return;
 
-    const { etiquetaMision } = await import(
-      "../../../packages/dominio/etiqueta"
-    );
+    const { etiquetaMision } =
+      await import("../../../packages/dominio/etiqueta");
 
     setEtiqueta(etiquetaMision(mision));
   }
-
-
 
   return (
     <main>
@@ -151,9 +147,7 @@ function Catalogo() {
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
       {/* Estado de carga */}
-      {cargando && (
-        <Aviso mensaje="Buscando Heroes"></Aviso>
-      )}
+      {cargando && <Aviso mensaje="Buscando Heroes"></Aviso>}
 
       {/* Estado de error */}
       {/* Estado de error */}
@@ -161,9 +155,7 @@ function Catalogo() {
         <div>
           <Aviso mensaje={estadoCarga.mensaje} error={true} />
 
-          <button onClick={reintentar}>
-            Reintentar
-          </button>
+          <button onClick={reintentar}>Reintentar</button>
         </div>
       )}
 
@@ -175,20 +167,11 @@ function Catalogo() {
 
       {/* Mostramos el contenido cuando la carga es exitosa */}
       {esExito(estadoCarga) && (
-
         <>
           <Formulario>
-            <Filtro
-              etiqueta="Nombre"
-              valor={busqueda}
-              onCambio={setBusqueda}
-            />
+            <Filtro etiqueta="Nombre" valor={busqueda} onCambio={setBusqueda} />
 
-            <Filtro
-              etiqueta="Rol"
-              valor={rol}
-              onCambio={setRol}
-            />
+            <Filtro etiqueta="Rol" valor={rol} onCambio={setRol} />
           </Formulario>
 
           {/* Enlace para compartir los filtros */}
@@ -199,9 +182,7 @@ function Catalogo() {
           {/* Mostramos el encabezado de la misión */}
           <h2>{etiqueta.nombre}</h2>
           <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
-          <button onClick={mostrarMision}>
-            Consultar misión
-          </button>
+          <button onClick={mostrarMision}>Consultar misión</button>
           {mision && (
             <Dialogo
               titulo={mision.nombre}
@@ -214,7 +195,7 @@ function Catalogo() {
           )}
 
           <div className="catalogo">
-            {visibles.map(heroe => (
+            {visibles.map((heroe) => (
               <TarjetaHeroe
                 key={heroe.id}
                 heroe={heroe}
@@ -222,19 +203,13 @@ function Catalogo() {
                 reclutado={ids.includes(heroe.id)}
               />
             ))}
-
           </div>
         </>
       )}
-
-
     </main>
-
   );
 }
 export function App() {
-
-
   // Estado global del equipo
   // Recuperamos los IDs guardados al iniciar
   const [ids, dispatch] = useReducer(equipoReducer, [], () => {
@@ -254,4 +229,3 @@ export function App() {
     </EquipoContext.Provider>
   );
 }
-
