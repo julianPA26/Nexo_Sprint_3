@@ -18,6 +18,7 @@ export default function RootLayout({
           <nav>
             <Link href="/catalogo">Catálogo</Link>
             <Link href="/formacion">Formación</Link>
+            <Link href="/acerca">Acerca de NEXO</Link>
           </nav>
         </header>
 
