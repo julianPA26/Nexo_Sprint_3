@@ -3,7 +3,9 @@ export type EntradaEquipo = {
   integrantes: number[];
 };
 
-export const API = "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
+export const API =
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v2";
 
 // Comprobamos la respuesta HTTP
 async function procesarRespuesta(respuesta: Response) {
