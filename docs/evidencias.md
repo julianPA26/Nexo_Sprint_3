@@ -230,3 +230,19 @@ componentes.
 El tema de formación cambia únicamente los tokens de
 acento, hover y foco para obtener una apariencia dorada
 sin duplicar los estilos.
+
+### Paso 34 — Contraste de la paleta
+
+- Ruta: packages/estilos/contraste.ts
+- Símbolos: luminancia, contraste y cumpleAA.
+- Prueba: tests/contraste.test.ts.
+
+El borde normal (#304243) sobre el fondo (#0c181a)
+tiene un contraste de 1.71:1, inferior al mínimo de 3:1.
+
+Por esta razón, los campos de formulario deben utilizar
+--color-borde-fuerte (#6d897a), que alcanza 4.74:1
+sobre el fondo de la página.
+
+Las pruebas leen los colores de primitivos.css para
+detectar cambios que incumplan el contraste WCAG AA.
