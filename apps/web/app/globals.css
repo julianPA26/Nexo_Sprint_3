@@ -1,48 +1,10 @@
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: var(--color-fondo);
-  color: var(--color-texto);
-}
+/* Sistema de diseño compartido de NEXO */
+@import "../../../packages/estilos/primitivos.css";
+@import "../../../packages/estilos/escalas.css";
+@import "../../../packages/estilos/semanticos.css";
+@import "../../../packages/estilos/base.css";
 
-header,
-main {
-  padding: var(--espacio-grande);
-}
-
-nav {
-  display: flex;
-  gap: var(--espacio-mediano);
-}
-
-a {
-  color: var(--color-primario);
-}
-
-.catalogo {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: var(--espacio-mediano);
-}
-
-button,
-input {
-  padding: var(--espacio-pequeno);
-  margin: 4px;
-}
-.error {
-  color: #fca5a5;
-}
-
-fieldset {
-  min-width: 0;
-}
-
-select {
-  padding: var(--espacio-pequeno);
-  margin: 4px;
-}
-
-[aria-invalid="true"] {
-  border: 2px solid #f87171;
+:root {
+  --nexo-fuente-texto: var(--fuente-dm-sans), system-ui, sans-serif;
+  --nexo-fuente-titulo: var(--fuente-space-grotesk), system-ui, sans-serif;
 }
