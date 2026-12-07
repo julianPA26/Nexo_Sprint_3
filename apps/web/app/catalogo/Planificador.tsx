@@ -9,6 +9,7 @@ export function Planificador({ id }: { id: number }) {
 
     return (
         <button
+            className="boton-primario"
             disabled={reclutado}
             onClick={() => dispatch({ tipo: "añadir", id })}
         >

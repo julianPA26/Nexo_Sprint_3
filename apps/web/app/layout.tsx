@@ -1,10 +1,14 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { EquipoProvider } from "./equipo";
-import "../../../packages/ui/tokens.css";
-import "./globals.css";
 import { SesionProvider } from "./SesionContext";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+
+import "../../../packages/ui/tokens.css";
+import "./globals.css";
+import styles from "./layout.module.css";
+
+// Fuentes de NEXO
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--fuente-dm-sans",
@@ -28,24 +32,39 @@ export default function RootLayout({
       className={`${dmSans.variable} ${spaceGrotesk.variable}`}
     >
       <body>
-        <header>
-          <h1>NEXO - Central de operaciones</h1>
+        {/* Navegación principal */}
+        <header className={styles.encabezado}>
+          <div className={styles.contenedor}>
+            <Link href="/" className={styles.marca}>
+              NEXO<span> / </span>
+            </Link>
 
-          <nav>
-            <Link href="/catalogo">Catálogo</Link>
-            <Link href="/formacion">Formación</Link>
-            <Link href="/acerca">Acerca de NEXO</Link>
-            <Link href="/login/docente">Sesión</Link>
-            <Link href="/misiones">Misiones</Link>
-            <Link href="/equipos">Equipos</Link>
-            <Link href="/asignaciones">Asignaciones</Link>
-          </nav>
+            <nav
+              className={styles.navegacion}
+              aria-label="Navegación principal"
+            >
+              <Link href="/catalogo">Catálogo</Link>
+              <Link href="/formacion">Formación</Link>
+              <Link href="/misiones">Misiones</Link>
+              <Link href="/equipos">Equipos</Link>
+              <Link href="/asignaciones">Asignaciones</Link>
+              <Link href="/acerca">Acerca de NEXO</Link>
+              <Link
+                href="/login/docente"
+                className="boton-primario"
+              >
+                Sesión
+              </Link>
+            </nav>
+          </div>
         </header>
 
-
+        {/* Contextos de la aplicación */}
         <SesionProvider>
           <EquipoProvider>
-            <main>{children}</main>
+            <main className={styles.principal}>
+              {children}
+            </main>
           </EquipoProvider>
         </SesionProvider>
       </body>
