@@ -54,7 +54,7 @@ export function TarjetaHeroe({
         {/*Y Creamos el codigo De onClick para reclutar el heroe
         Mas adelante diria que es asi que la tocarlo cambie a reclutado y
         se lo pasamos de estado con UseState*/}
-        <button disabled={reclutado} onClick={() => onReclutar(heroe)}>
+        <button className="boton-primario" disabled={reclutado} onClick={() => onReclutar(heroe)}>
           {reclutado ? "Reclutado" : "Reclutar"}
         </button>
       </div>
