@@ -3,11 +3,13 @@
 import { useState } from "react";
 import type { Heroe } from "../../../../packages/dominio/tipos";
 import { filtrarHeroes } from "../../../../packages/dominio/filtrar";
-import { Tarjeta } from "../../../../packages/ui/Tarjeta";
 import { Aviso } from "../../../../packages/ui/components";
-import { EnlaceHeroe } from "../../components/EnlaceHeroe";
 import { Planificador } from "./Planificador";
 import { actualizarCatalogo } from "./actions";
+import { TarjetaHeroe } from "../../components/TarjetaHeroe";
+import { useEquipo } from "../equipo";
+import Link from "next/link";
+import styles from "./catalogo.module.css";
 
 export function Catalogo({
     heroes,
@@ -26,9 +28,13 @@ export function Catalogo({
 }) {
     const [nombre, setNombre] = useState(nombreInicial);
 
+    // Obtenemos los héroes reclutados
+    const { ids } = useEquipo();
+
     // Filtramos los héroes de la página actual
     const visibles = filtrarHeroes(heroes, nombre);
 
+    // Calculamos la cantidad de páginas
     const totalPaginas = Math.ceil(total / 6);
 
     // Construimos el enlace conservando el filtro
@@ -42,46 +48,54 @@ export function Catalogo({
     }
 
     return (
-        <>
-            <h2>Catálogo de héroes</h2>
+        <section className={styles.contenedor}>
+            <header>
+                <p className="kicker">02 / El escuadrón</p>
+                <h2>Arsenal de héroes</h2>
+                <p>{total} héroes disponibles</p>
+            </header>
 
-            <p>{total} héroes disponibles</p>
             <form action={actualizarCatalogo}>
-                <button type="submit">
+                <button type="submit" className="boton-primario">
                     Actualizar catálogo
                 </button>
             </form>
 
-            <label>
-                Nombre
+            {/* Buscador de héroes */}
+            <label className={styles.buscador}>
+                Buscar agente
                 <input
                     value={nombre}
+                    placeholder="Buscar por nombre..."
                     onChange={(e) => setNombre(e.target.value)}
                 />
             </label>
 
+            {/* Mensaje cuando no hay resultados */}
             {visibles.length === 0 && (
                 <Aviso mensaje="No se encontraron héroes" />
             )}
 
-            <div className="catalogo">
+            {/* Tarjetas de los héroes */}
+            <div className={styles.catalogo}>
                 {visibles.map((heroe) => (
-                    <Tarjeta key={heroe.id}>
-                        <h3>
-                            <EnlaceHeroe heroe={heroe} />
-                        </h3>
-
-                        <p>Rol: {heroe.rol}</p>
-                        <p>Coste: {heroe.coste} créditos</p>
-
+                    <TarjetaHeroe
+                        key={heroe.id}
+                        heroe={heroe}
+                        seleccionada={ids.includes(heroe.id)}
+                    >
                         <Planificador id={heroe.id} />
-                    </Tarjeta>
+                    </TarjetaHeroe>
                 ))}
             </div>
 
-            <nav aria-label="Paginación del catálogo">
+            {/* Paginación */}
+            <nav
+                className={styles.paginacion}
+                aria-label="Paginación del catálogo"
+            >
                 {anterior && (
-                    <a href={enlace(pagina - 1)}>Anterior</a>
+                    <Link href={enlace(pagina - 1)}>Anterior</Link>
                 )}
 
                 <p>
@@ -89,9 +103,9 @@ export function Catalogo({
                 </p>
 
                 {siguiente && (
-                    <a href={enlace(pagina + 1)}>Siguiente</a>
+                    <Link href={enlace(pagina + 1)}>Siguiente</Link>
                 )}
             </nav>
-        </>
+        </section>
     );
 }
