@@ -73,12 +73,13 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
   }, []);
 
   return (
-    <>
+     <article className="superficie">
       <h2>Integrantes: {equipo.length}/4</h2>
       <p>Coste total: {totalCreditos} créditos</p>
       <p>Motor de potencia: {motor.origen}</p>
 
       <button
+        className="boton-primario"
         disabled={equipo.length === 0 || motor.origen !== "WASM"}
         onClick={() => medirPotencia(equipo, motor)}
       >
@@ -102,7 +103,7 @@ function ResumenEquipo({ heroes }: { heroes: Heroe[] }) {
       <button onClick={() => dispatch({ tipo: "vaciar" })}>
         Vaciar equipo
       </button>
-    </>
+    </article>
   );
 }
 function Catalogo() {
@@ -131,8 +132,8 @@ function Catalogo() {
   // Filtramos los héroes por nombre y rol
   const visibles = esExito(estadoCarga)
     ? filtrarHeroes(estadoCarga.datos, busqueda).filter(
-        (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
-      )
+      (h) => rol === "" || h.rol.toLowerCase() === rol.toLowerCase(),
+    )
     : [];
 
   // Guardamos el resultado de consultar la misión
@@ -172,7 +173,7 @@ function Catalogo() {
   return (
     <main>
       <header>
-        <p>RETO 04 / MI LABORATORIO</p>
+        <p className="kicker">RETO 04 / MI LABORATORIO</p>
         <h1>NEXO - Reto 4</h1>
         <p>Tu central empieza aquí. Completa cada paso y mira cómo crece.</p>
       </header>
@@ -201,7 +202,7 @@ function Catalogo() {
           {/* Mostramos el encabezado de la misión */}
           <h2>{etiqueta.nombre}</h2>
           <p>Presupuesto: {etiqueta.presupuesto} créditos</p>
-          <button onClick={mostrarMision}>Consultar misión</button>
+          <button className="boton-primario" onClick={mostrarMision}>Consultar misión</button>
           {mision && (
             <Dialogo
               titulo={mision.nombre}

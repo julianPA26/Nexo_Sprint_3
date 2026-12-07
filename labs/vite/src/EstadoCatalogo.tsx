@@ -15,7 +15,7 @@ export function EstadoCatalogo(props: Props) {
     return (
       <div>
         <p role="alert">{props.error}</p>
-        <button onClick={props.onReintentar}>Reintentar</button>
+        <button className="boton-primario" onClick={props.onReintentar}>Reintentar</button>
       </div>
     );
   }
