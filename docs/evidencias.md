@@ -215,3 +215,18 @@ Pendiente:
 - Archivo .env.example sin secretos.
 - Prueba de error deliberado realizada y corregida.
 - Revisión propia registrada mediante un comentario en el Pull Request.
+
+
+### Paso 31 — Componentes UI modernos
+
+- Ruta: packages/estilos/semanticos.css
+- Símbolo: :root y .tema-formacion
+- Prueba: comprobación de tokens semánticos en la plataforma.
+
+Separar los tokens primitivos de los semánticos permite
+cambiar los colores de la aplicación sin modificar los
+componentes.
+
+El tema de formación cambia únicamente los tokens de
+acento, hover y foco para obtener una apariencia dorada
+sin duplicar los estilos.
