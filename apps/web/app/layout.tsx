@@ -4,7 +4,7 @@ import { EquipoProvider } from "./equipo";
 import { SesionProvider } from "./SesionContext";
 import { Cabecera } from "../components/Cabecera";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
-import { API } from "../lib/servicios";
+import { API, API2 } from "../lib/servicios";
 
 import "../../../packages/ui/tokens.css";
 import "./globals.css";
@@ -58,7 +58,7 @@ export default function RootLayout({
                 </p>
 
                 <a
-                  href={`${API.replace(/\/$/, "")}/catalogo`}
+                  href={`${API2}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

@@ -3,7 +3,7 @@ import { obtenerHeroes, obtenerMisiones } from "../../datos";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { BriefingMision } from "../../../components/BriefingMision";
-import { EscenarioEscuadron, PanelEquipo } from "../../../components/PanelEquipo";
+import { EscenarioEscuadron, PanelEquipo, AvisoEscuadron } from "../../../components/PanelEquipo";
 import { FiltrosCatalogo } from "../../../components/FiltrosCatalogo";
 import styles from "./formacion.module.css";
 
@@ -33,7 +33,9 @@ export default async function FormacionMisionPage({
     }
 
     return (
-        <section className="tema-formacion">
+        <section
+            className={`tema-formacion sala-mando-completa ${styles.sala}`}
+        >
             <header className={styles.encabezado}>
                 <Link href="/" className={styles.volver}>
                     ← Volver a la campaña
@@ -46,7 +48,11 @@ export default async function FormacionMisionPage({
                 <div className={styles.titulo}>
                     <h1>{mision.nombre}</h1>
 
-                    <BriefingMision mision={mision} enFormacion />
+                    <BriefingMision
+                        mision={mision}
+                        enFormacion
+                        className={styles.briefing}
+                    />
                 </div>
 
                 <p>
@@ -69,6 +75,9 @@ export default async function FormacionMisionPage({
                     />
                 </aside>
             </div>
+            <AvisoEscuadron heroes={heroes} />
+
         </section>
+
     );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion, useMotionValue, useSpring } from "motion/react";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
@@ -17,6 +18,22 @@ export function ExpedienteHeroe({
     tituloId?: string;
     onCerrar?: () => void;
 }) {
+    const reducido = useReducedMotion();
+    // Posición del personaje
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+
+    // Suavizamos el movimiento horizontal
+    const movimientoX = useSpring(x, {
+        stiffness: 100,
+        damping: 28,
+    });
+
+    // Suavizamos el movimiento vertical
+    const movimientoY = useSpring(y, {
+        stiffness: 100,
+        damping: 28,
+    });
     const { ids, dispatch } = useEquipo();
     const reclutado = ids.includes(heroe.id);
     const lleno = ids.length >= 4;
@@ -52,19 +69,91 @@ export function ExpedienteHeroe({
             </header>
 
             <div className={styles.distribucion}>
-                <div className={styles.escenario}>
+                <div
+                    className={styles.escenario}
+                    onPointerMove={(evento) => {
+                        if (reducido || evento.pointerType !== "mouse") {
+                            return;
+                        }
+
+                        const area =
+                            evento.currentTarget.getBoundingClientRect();
+
+                        x.set(
+                            ((evento.clientX - area.left) / area.width - 0.5) * 14
+                        );
+
+                        y.set(
+                            ((evento.clientY - area.top) / area.height - 0.5) * 8
+                        );
+                    }}
+                    onPointerLeave={() => {
+                        x.set(0);
+                        y.set(0);
+                    }}
+                >
+                    {/* Halo luminoso detrás del personaje */}
+                    <motion.div
+                        className={styles.halo}
+                        aria-hidden="true"
+                        animate={
+                            reducido
+                                ? { opacity: 0.5 }
+                                : {
+                                    opacity: [0.3, 0.65, 0.3],
+                                    scale: [0.94, 1.06, 0.94],
+                                }
+                        }
+                        transition={{
+                            duration: 5,
+                            repeat: reducido ? 0 : Infinity,
+                            ease: "easeInOut",
+                        }}
+                    />
+
+                    {/* Partículas decorativas */}
+                    <div className={styles.particulas} aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, indice) => (
+                            <span key={indice} />
+                        ))}
+                    </div>
                     {arte && imagen && (
-                        <div
-                            className={`${styles.imagen} ${arte.cuerpoCompleto ? styles.cuerpoCompleto : ""}`}
+                        <motion.div
+                            className={`${styles.imagen} ${arte.cuerpoCompleto ? styles.cuerpoCompleto : ""
+                                }`}
                             role="img"
                             aria-label={`Imagen de ${heroe.nombre}`}
                             style={{
+                                x: reducido ? 0 : movimientoX,
+                                y: reducido ? 0 : movimientoY,
+                                transformOrigin: "50% 95%",
+
                                 backgroundImage: `url("${imagen}")`,
-                                backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-                                backgroundPosition: `${(arte.columna / Math.max(1, arte.columnas - 1)) * 100}% ${(arte.fila / Math.max(1, arte.filas - 1)) * 100}%`,
+
+                                backgroundSize:
+                                    `${arte.columnas * 100}% ${arte.filas * 100}%`,
+
+                                backgroundPosition:
+                                    `${(arte.columna / Math.max(1, arte.columnas - 1)) * 100}% ${(arte.fila / Math.max(1, arte.filas - 1)) * 100}%`,
+                            }}
+                            initial={{ opacity: reducido ? 1 : 0 }}
+                            animate={{
+                                opacity: 1,
+                                scale: reducido ? 1 : [1, 1.012, 1],
+                            }}
+                            transition={{
+                                opacity: {
+                                    duration: reducido ? 0 : 0.35,
+                                },
+                                scale: {
+                                    duration: 4.8,
+                                    repeat: reducido ? 0 : Infinity,
+                                    ease: "easeInOut",
+                                },
                             }}
                         />
                     )}
+
                     <div className={styles.plataforma} aria-hidden="true" />
                     <p className={styles.codigo}>NEXO / {String(heroe.id).padStart(2, "0")}</p>
                 </div>
@@ -84,20 +173,44 @@ export function ExpedienteHeroe({
                     </div>
 
                     <div className={styles.estadisticas}>
-                        {Object.entries(estadisticas).map(([nombre, valor]) => (
-                            <div key={nombre}>
-                                <div className={styles.dato}>
-                                    <span>{nombre}</span>
-                                    <span><strong>{valor}</strong> / 100</span>
+                        {Object.entries(estadisticas).map(
+                            ([nombre, valor], indice) => (
+                                <div key={`${heroe.id}-${nombre}`}>
+                                    <div className={styles.dato}>
+                                        <span>{nombre}</span>
+
+                                        <span>
+                                            <strong>{valor}</strong> / 100
+                                        </span>
+                                    </div>
+
+                                    {/* Barra con llenado progresivo */}
+                                    <div
+                                        className={styles.barra}
+                                        role="meter"
+                                        aria-label={`${nombre} de ${heroe.nombre}`}
+                                        aria-valuemin={0}
+                                        aria-valuemax={100}
+                                        aria-valuenow={valor}
+                                    >
+                                        <motion.span
+                                            className={styles.relleno}
+                                            initial={{
+                                                scaleX: reducido ? valor / 100 : 0,
+                                            }}
+                                            animate={{
+                                                scaleX: valor / 100,
+                                            }}
+                                            transition={{
+                                                duration: reducido ? 0 : 0.65,
+                                                delay: reducido ? 0 : 0.15 + indice * 0.1,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
+                                        />
+                                    </div>
                                 </div>
-                                <progress
-                                    className={styles.barra}
-                                    value={valor}
-                                    max={100}
-                                    aria-label={`${nombre} de ${heroe.nombre}`}
-                                />
-                            </div>
-                        ))}
+                            ),
+                        )}
                     </div>
 
                     <div className={styles.acciones}>

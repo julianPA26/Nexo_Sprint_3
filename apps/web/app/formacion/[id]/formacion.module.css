@@ -1,13 +1,33 @@
-.encabezado {
-  padding-block: var(--espacio-5);
+.sala {
+  max-width: var(--ancho-maximo);
+  margin: 0 auto;
 }
 
+/* Encabezado de la misión */
+.encabezado {
+  padding: var(--espacio-6) var(--margen-pagina) var(--espacio-5);
+  background: linear-gradient(
+    90deg,
+    var(--color-fondo-profundo),
+    var(--color-superficie-elevada),
+    var(--color-fondo-profundo)
+  );
+}
 .volver {
+  display: inline-block;
+  margin-bottom: var(--espacio-5);
   color: var(--color-texto-suave);
   text-decoration: none;
   font-size: var(--texto-sm);
 }
-
+.encabezado > p {
+  margin: 0;
+}
+.encabezado > p:last-child {
+  margin-top: var(--espacio-4);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
 .titulo {
   display: flex;
   align-items: center;
@@ -15,39 +35,57 @@
   flex-wrap: wrap;
   gap: var(--espacio-4);
 }
-
 .titulo h1 {
-  font-size: var(--texto-titulo);
-  margin-block: var(--espacio-3);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  color: color-mix(in srgb, var(--color-texto) 70%, var(--color-acento));
+  margin: var(--espacio-3) 0 0;
+}
+.briefing {
+  display: inline-flex;
+  gap: var(--espacio-1);
+  background: transparent;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--color-acento);
+  font: inherit;
+  font-size: var(--texto-sm);
+  cursor: pointer;
 }
 
-/* Arsenal a la izquierda y equipo a la derecha */
+/* Arsenal y panel lateral */
 .distribucion {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
+  grid-template-columns: minmax(0, 1fr) 22rem;
   align-items: start;
   gap: var(--espacio-6);
-  padding-block: var(--espacio-7);
+  padding: var(--espacio-7) var(--margen-pagina);
 }
-
 .panel {
-  background: var(--color-superficie-elevada);
-  border: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg);
+  background: color-mix(
+    in srgb,
+    var(--color-superficie-elevada) 80%,
+    var(--color-tarjeta-agente-activa)
+  );
+
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
   padding: var(--espacio-5);
   min-width: 0;
-}
 
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-borde-fuerte) transparent;
+}
 @media (max-width: 64rem) {
   .distribucion {
     grid-template-columns: 1fr;
   }
 }
 @media (min-width: 65rem) {
-    .panel {
-        position: sticky;
-        top: var(--espacio-4);
-        max-height: 90dvh;
-        overflow-y: auto;
-    }
+  .panel {
+    position: sticky;
+    top: var(--espacio-4);
+    max-height: 90dvh;
+    overflow-y: auto;
+  }
 }

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import type { PointerEvent } from "react";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
 import { resumirEquipo } from "../../../packages/dominio/resumir";
 import type { Media } from "../../../packages/dominio/resumir";
@@ -15,6 +17,7 @@ import { equipoSchema } from "../lib/formulario";
 import { crearEquipo, listarAsignaciones } from "../lib/operaciones";
 import { asignarEquipo } from "../lib/consultas";
 import { BriefingMision } from "./BriefingMision";
+import { DialogoExpediente } from "./ExpedienteHeroe";
 import styles from "./PanelEquipo.module.css";
 
 // Conservamos el orden en que se reclutaron los integrantes.
@@ -26,64 +29,102 @@ function obtenerIntegrantes(heroes: Heroe[], ids: number[]) {
 
 type Props = { heroes: Heroe[]; mision: Mision };
 
-// Cuartel que ya utilizamos en la parte superior de la página.
+// Cuartel de operaciones: fondo reactivo y cuatro plazas sincronizadas.
 export function EscenarioEscuadron({ heroes, mision }: Props) {
-    const { ids, dispatch } = useEquipo();
+    const { ids } = useEquipo();
     const equipo = obtenerIntegrantes(heroes, ids);
+    const [detalle, setDetalle] = useState<Heroe | null>(null);
+    const reducido = useReducedMotion();
+
+    // El fondo acompaña el cursor; el resto del cuartel permanece fijo.
+    const x = useMotionValue(0);
+    const y = useMotionValue(0);
+    const fondoX = useSpring(x, { stiffness: 80, damping: 30 });
+    const fondoY = useSpring(y, { stiffness: 80, damping: 30 });
+
+    function moverFondo(evento: PointerEvent<HTMLElement>) {
+        if (reducido || evento.pointerType !== "mouse") return;
+        const rect = evento.currentTarget.getBoundingClientRect();
+        const distanciaX = evento.clientX - rect.left - rect.width / 2;
+        const distanciaY = evento.clientY - rect.top - rect.height / 2;
+        x.set(distanciaX * -0.018);
+        y.set(distanciaY * -0.025);
+    }
+
+    function centrarFondo() {
+        x.set(0);
+        y.set(0);
+    }
 
     return (
-        <section className={styles.escenario}>
-            <header className={styles.encabezado}>
-                <p className="kicker">Cuartel de operaciones</p>
-                <p>{equipo.length}/4 unidades{mision.riesgo && ` · ${mision.riesgo}`}</p>
-            </header>
+        <>
+            <section className={styles.escenario}
+                aria-label="Cuartel de operaciones"
+                onPointerMove={moverFondo}
+                onPointerLeave={centrarFondo}>
+                <motion.div className={styles.fondoCuartel} aria-hidden="true"
+                    style={{ x: reducido ? 0 : fondoX, y: reducido ? 0 : fondoY }} />
+                <div className={styles.nieblaCuartel} aria-hidden="true" />
 
-            <div className={styles.plazas}>
-                {Array.from({ length: 4 }, (_, indice) => {
-                    const heroe = equipo[indice];
-                    const arte = heroe?.arte;
+                <header className={styles.encabezado}>
+                    <p className="kicker">Cuartel de operaciones</p>
+                    <p>{equipo.length}/4 unidades{mision.riesgo && ` · ${mision.riesgo}`}</p>
+                </header>
 
-                    return (
-                        <div key={indice} className={styles.plaza}>
-                            {heroe ? (
-                                <>
-                                    {arte && (
-                                        <div
-                                            className={`${styles.retrato} ${arte.cuerpoCompleto ? styles.cuerpoCompleto : ""}`}
-                                            role="img"
-                                            aria-label={heroe.nombre}
-                                            style={{
-                                                backgroundImage: `url("${arte.cuerpoCompleto ?? arte.retrato}")`,
-                                                backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
-                                                backgroundPosition: `${(arte.columna / Math.max(1, arte.columnas - 1)) * 100}% ${(arte.fila / Math.max(1, arte.filas - 1)) * 100}%`,
-                                            }}
-                                        />
+                <div className={styles.plazas}>
+                    {Array.from({ length: 4 }, (_, indice) => {
+                        const heroe = equipo[indice];
+                        const arte = heroe?.arte;
+                        return (
+                            <div key={indice} className={styles.plaza}>
+                                <div className={styles.plataforma} aria-hidden="true" />
+                                <AnimatePresence initial={false} mode="wait">
+                                    {heroe ? (
+                                        <motion.button key={heroe.id} type="button" className={styles.unidad}
+                                            aria-label={`Ver expediente de ${heroe.nombre}`}
+                                            initial={reducido ? false : { opacity: 0, y: 24 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            exit={{ opacity: reducido ? 1 : 0, y: reducido ? 0 : -12 }}
+                                            transition={{ duration: reducido ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+                                            onClick={() => setDetalle(heroe)}>
+                                            {arte && (
+                                                <div className={`${styles.retrato} ${arte.cuerpoCompleto ? styles.cuerpoCompleto : ""}`}
+                                                    aria-hidden="true"
+                                                    style={{
+                                                        backgroundImage: `url("${arte.cuerpoCompleto ?? arte.retrato}")`,
+                                                        backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+                                                        backgroundPosition: `${(arte.columna / Math.max(1, arte.columnas - 1)) * 100}% ${(arte.fila / Math.max(1, arte.filas - 1)) * 100}%`,
+                                                    }} />
+                                            )}
+                                            <span className={styles.nombreUnidad}>
+                                                <strong>{heroe.nombre}</strong>
+                                                <small>{heroe.rol}</small>
+                                            </span>
+                                        </motion.button>
+                                    ) : (
+                                        <motion.a key="vacia" href="#arsenal" className={styles.unidadVacia}
+                                            aria-label={`Reclutar unidad para la plaza ${indice + 1}`}
+                                            initial={{ opacity: reducido ? 1 : 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ duration: reducido ? 0 : 0.25 }}>
+                                            <span className={styles.reclutar} aria-hidden="true">+</span>
+                                            <strong>Reclutar unidad</strong>
+                                            <small>Plaza {indice + 1}</small>
+                                        </motion.a>
                                     )}
-                                    <strong>{heroe.nombre}</strong>
-                                    <button type="button" className={styles.retirar}
-                                        onClick={() => dispatch({ tipo: "retirar", id: heroe.id })}>
-                                        Retirar
-                                    </button>
-                                </>
-                            ) : (
-                                <>
-                                    <a href="#arsenal" className={styles.reclutar}
-                                        aria-label={`Reclutar unidad para la plaza ${indice + 1}`}>+</a>
-                                    <p>Reclutar unidad</p>
-                                </>
-                            )}
-                            <small>Plaza {indice + 1}</small>
-                            <div className={styles.plataforma} />
-                        </div>
-                    );
-                })}
-            </div>
-            <p className={styles.mensaje}>
-                {equipo.length === 0
-                    ? "Tu escuadrón comienza aquí. Recluta héroes en el arsenal."
-                    : `${equipo.length} de 4 unidades reclutadas.`}
-            </p>
-        </section>
+                                </AnimatePresence>
+                            </div>
+                        );
+                    })}
+                </div>
+                <p className={styles.mensaje}>
+                    {equipo.length === 0
+                        ? "Tu escuadrón comienza aquí. Recluta héroes en el arsenal inferior."
+                        : "Selecciona un héroe para consultar su expediente."}
+                </p>
+            </section>
+            {detalle && <DialogoExpediente heroe={detalle} onCerrar={() => setDetalle(null)} />}
+        </>
     );
 }
 
@@ -116,6 +157,52 @@ function buscarAjuste(heroes: Heroe[], ids: number[], mision: Mision, media?: Me
 
     explorar([], 0);
     return seleccion.mejor?.equipo ?? null;
+}
+
+// Barra animada para presupuesto y potencia
+function BarraMetrica({
+    valor,
+    maximo,
+    etiqueta,
+    exceso = false,
+}: {
+    valor: number;
+    maximo: number;
+    etiqueta: string;
+    exceso?: boolean;
+}) {
+    const reducido = useReducedMotion();
+
+    const limite = Math.max(1, maximo);
+    const avance = Math.max(0, Math.min(valor, limite));
+    const proporcion = avance / limite;
+
+    return (
+        <div
+            className={`${styles.barra} ${exceso ? styles.exceso : ""
+                }`}
+            role="progressbar"
+            aria-label={etiqueta}
+            aria-valuemin={0}
+            aria-valuemax={limite}
+            aria-valuenow={avance}
+            aria-valuetext={`${valor} de ${maximo}`}
+        >
+            <motion.span
+                className={styles.rellenoMetrica}
+                initial={{
+                    scaleX: reducido ? proporcion : 0,
+                }}
+                animate={{
+                    scaleX: proporcion,
+                }}
+                transition={{
+                    duration: reducido ? 0 : 0.65,
+                    ease: [0.22, 1, 0.36, 1],
+                }}
+            />
+        </div>
+    );
 }
 
 // Panel lateral: comparte los integrantes con el arsenal y el cuartel.
@@ -182,6 +269,17 @@ export function PanelEquipo({ heroes, mision }: Props) {
     return (
         <section className={styles.planificador} data-motor={motor?.origen ?? "JavaScript"}>
             <header className={styles.mision}>
+                <div className={styles.cabeceraPlanificador}>
+                    <span>Planificador de misión</span>
+
+                    <span
+                        className={`${styles.estadoMision} ${listo ? styles.estadoListo : styles.estadoPendiente
+                            }`}
+                    >
+                        {listo ? "Equipo apto" : "En preparación"}
+                    </span>
+                </div>
+
                 <h2>{mision.nombre}</h2>
                 <p className={styles.secundario}>{mision.descripcion}</p>
                 <BriefingMision mision={mision} enFormacion className={styles.requisitosEnlace} />
@@ -243,16 +341,23 @@ export function PanelEquipo({ heroes, mision }: Props) {
                         <span>Presupuesto</span>
                         <span><strong>{resumen.coste}</strong> / {mision.presupuesto} cr.</span>
                     </div>
-                    <progress aria-label="Presupuesto utilizado" className={`${styles.barra} ${disponible < 0 ? styles.exceso : ""}`}
-                        value={Math.max(0, Math.min(resumen.coste, mision.presupuesto))} max={Math.max(1, mision.presupuesto)} />
+                    <BarraMetrica
+                        valor={resumen.coste}
+                        maximo={mision.presupuesto}
+                        etiqueta="Presupuesto utilizado"
+                        exceso={disponible < 0}
+                    />
                 </div>
                 <div className={styles.metrica}>
                     <div className={styles.fila}>
                         <span>Potencia del equipo</span>
                         <span><strong>{resumen.potencia}</strong> / {mision.objetivo}</span>
                     </div>
-                    <progress aria-label="Potencia alcanzada" className={styles.barra}
-                        value={Math.max(0, Math.min(resumen.potencia, mision.objetivo))} max={Math.max(1, mision.objetivo)} />
+                    <BarraMetrica
+                        valor={resumen.potencia}
+                        maximo={mision.objetivo}
+                        etiqueta="Potencia alcanzada"
+                    />
                 </div>
             </div>
 
@@ -424,5 +529,96 @@ function GuardarFormacion({ token, ids, misionId, listo }: {
                 <Link href="/asignaciones">Mis asignaciones</Link>
             </div>
         </form>
+    );
+}
+
+// Notificaciones de cambios en el escuadrón
+export function AvisoEscuadron({ heroes }: { heroes: Heroe[] }) {
+    const { ids } = useEquipo();
+
+    const [estado, setEstado] = useState({
+        ids,
+        mensaje: "",
+    });
+
+    // Detectamos cambios reales en los integrantes
+    if (estado.ids !== ids) {
+        const nuevos = obtenerIntegrantes(
+            heroes,
+            ids.filter((id) => !estado.ids.includes(id)),
+        );
+
+        const retirados = obtenerIntegrantes(
+            heroes,
+            estado.ids.filter((id) => !ids.includes(id)),
+        );
+
+        let mensaje = "";
+
+        // Reclutamiento individual
+        if (nuevos.length === 1 && retirados.length === 0) {
+            const heroe = nuevos[0];
+
+            mensaje = `${heroe.nombre} se une al escuadrón · ${heroe.rol} · ${heroe.coste} créditos.`;
+        }
+
+        // Retiro individual
+        else if (retirados.length === 1 && nuevos.length === 0) {
+            const heroe = retirados[0];
+
+            mensaje = `${heroe.nombre} sale del equipo. Recuperas ${heroe.coste} créditos.`;
+        }
+
+        // Cambios de varios integrantes
+        else if (nuevos.length || retirados.length) {
+            mensaje = `Escuadrón actualizado · ${ids.length}/4 unidades.`;
+        }
+
+        setEstado({
+            ids,
+            mensaje: mensaje || estado.mensaje,
+        });
+    }
+
+    // Ocultamos automáticamente la notificación
+    useEffect(() => {
+        if (!estado.mensaje) return;
+
+        const tiempo = window.setTimeout(() => {
+            setEstado((actual) =>
+                actual === estado
+                    ? { ...actual, mensaje: "" }
+                    : actual,
+            );
+        }, 3200);
+
+        return () => window.clearTimeout(tiempo);
+    }, [estado]);
+
+    return (
+        <div
+            className={
+                estado.mensaje
+                    ? styles.avisoFlotante
+                    : styles.soloLectores
+            }
+        >
+            <span role="status">{estado.mensaje}</span>
+
+            {estado.mensaje && (
+                <button
+                    type="button"
+                    aria-label="Cerrar notificación"
+                    onClick={() =>
+                        setEstado((actual) => ({
+                            ...actual,
+                            mensaje: "",
+                        }))
+                    }
+                >
+                    ×
+                </button>
+            )}
+        </div>
     );
 }

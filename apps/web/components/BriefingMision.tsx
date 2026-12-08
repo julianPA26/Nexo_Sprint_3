@@ -59,9 +59,13 @@ export function BriefingMision({
                 aria-haspopup="dialog"
                 onClick={abrir}
             >
-                {enFormacion
-                    ? "Objetivo y condiciones ↗"
-                    : "Ver briefing y requisitos ↗"}
+                <span>
+                    {enFormacion
+                        ? "Ver requisitos de esta misión"
+                        : "Ver briefing y requisitos"}
+                </span>
+
+                <span aria-hidden="true">↗</span>
             </button>
 
             <dialog

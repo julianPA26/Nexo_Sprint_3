@@ -68,3 +68,14 @@
     justify-self: center;
   }
 }
+/* La campaña utiliza todo el ancho disponible */
+.principal:has(> :global(.campana-completa)) {
+  max-width: none;
+  padding: 0;
+}
+
+/* Sala de mando de ancho completo */
+.principal:has(:global(.sala-mando-completa)) {
+  max-width: none;
+  padding: 0;
+}
