@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -80,9 +80,10 @@ type DatosFormulario = {
 type Props = {
     heroes: Heroe[];
     misiones: Mision[];
+    integrado?: boolean;
 };
-
-export function Formacion({ heroes, misiones }: Props) {
+// Sincronizamos el formulario con el equipo global
+export function Formacion({ heroes, misiones, integrado = false }: Props) {
     const { sesion } = useSesion();
 
     if (!sesion) {
@@ -100,6 +101,7 @@ export function Formacion({ heroes, misiones }: Props) {
             token={sesion.token}
             heroes={heroes}
             misiones={misiones}
+            integrado={integrado}
         />
     );
 }
@@ -108,6 +110,7 @@ function FormularioEquipo({
     token,
     heroes,
     misiones,
+    integrado = false,
 }: Props & { token: string }) {
     const { ids } = useEquipo();
     const { manejarErrorPrivado } = useSesion();
@@ -128,16 +131,25 @@ function FormularioEquipo({
         handleSubmit,
         trigger,
         reset,
+        resetField,
+        setValue,
         formState: { errors, isSubmitting },
     } = useForm<DatosFormulario>({
         resolver: zodResolver(crearEsquema(heroes, misiones)),
         mode: "onChange",
         defaultValues: {
             nombre: "",
-            integrantes: iniciales,
-            misionId: 0,
+            integrantes: integrado ? ids : iniciales,
+            misionId: misiones.length === 1 ? misiones[0].id : 0,
         },
     });
+    // Sincronizamos el formulario con el equipo global
+    useEffect(() => {
+        if (integrado) {
+            setValue("integrantes", ids);
+            void trigger();
+        }
+    }, [ids, integrado, setValue, trigger]);
 
     // Observamos los cambios del formulario
     const integrantes = useWatch({
@@ -177,11 +189,16 @@ function FormularioEquipo({
 
             setMensaje(`Equipo ${guardado.nombre} guardado correctamente`);
 
-            reset({
-                nombre: "",
-                integrantes: [0, 0],
-                misionId: 0,
-            });
+            if (integrado) {
+                // Limpiamos el nombre sin modificar el escuadrón reclutado
+                resetField("nombre");
+            } else {
+                reset({
+                    nombre: "",
+                    integrantes: [0, 0],
+                    misionId: misiones.length === 1 ? misiones[0].id : 0,
+                });
+            }
         } catch (e) {
             manejarErrorPrivado(token, e);
 
@@ -230,6 +247,7 @@ function FormularioEquipo({
 
                     <label>
                         Misión
+
                         <Controller
                             name="misionId"
                             control={control}
@@ -243,7 +261,9 @@ function FormularioEquipo({
                                     aria-invalid={!!errors.misionId}
                                     aria-describedby="error-mision"
                                 >
-                                    <option value={0}>Selecciona una misión</option>
+                                    {!integrado && (
+                                        <option value={0}>Selecciona una misión</option>
+                                    )}
 
                                     {misiones.map((m) => (
                                         <option key={m.id} value={m.id}>
@@ -267,83 +287,93 @@ function FormularioEquipo({
                         {errors.misionId?.message}
                     </p>
 
-                    <Controller
-                        name="integrantes"
-                        control={control}
-                        render={({ field }) => {
-                            function cambiar(nuevos: number[]) {
-                                field.onChange(nuevos);
-                                void trigger();
-                            }
 
-                            return (
-                                <>
-                                    {field.value.map((id, indice) => (
-                                        <div key={indice}>
-                                            <label>
-                                                Integrante {indice + 1}
+                    {!integrado && (
+                        <Controller
+                            name="integrantes"
+                            control={control}
+                            render={({ field }) => {
+                                function cambiar(nuevos: number[]) {
+                                    field.onChange(nuevos);
+                                    void trigger();
+                                }
 
-                                                <select
-                                                    value={id}
-                                                    onChange={(e) => {
-                                                        cambiar(
-                                                            field.value.map((valor, i) =>
-                                                                i === indice
-                                                                    ? Number(e.target.value)
-                                                                    : valor,
-                                                            ),
-                                                        );
-                                                    }}
-                                                    aria-invalid={!!errors.integrantes?.[indice]}
-                                                    aria-describedby={`error-integrante-${indice}`}
-                                                >
-                                                    <option value={0}>
-                                                        Selecciona un héroe
-                                                    </option>
+                                return (
+                                    <>
+                                        {field.value.map((id, indice) => (
+                                            <div key={indice}>
+                                                <label>
+                                                    Integrante {indice + 1}
 
-                                                    {heroes.map((h) => (
-                                                        <option key={h.id} value={h.id}>
-                                                            {h.nombre} - {h.coste} créditos
+                                                    <select
+                                                        value={id}
+                                                        onChange={(e) => {
+                                                            cambiar(
+                                                                field.value.map((valor, i) =>
+                                                                    i === indice
+                                                                        ? Number(e.target.value)
+                                                                        : valor,
+                                                                ),
+                                                            );
+                                                        }}
+                                                        aria-invalid={!!errors.integrantes?.[indice]}
+                                                        aria-describedby={`error-integrante-${indice}`}
+                                                    >
+                                                        <option value={0}>
+                                                            Selecciona un héroe
                                                         </option>
-                                                    ))}
-                                                </select>
-                                            </label>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    cambiar(
-                                                        field.value.filter((_, i) => i !== indice),
-                                                    )
-                                                }
-                                            >
-                                                Retirar
-                                            </button>
+                                                        {heroes.map((h) => (
+                                                            <option key={h.id} value={h.id}>
+                                                                {h.nombre} - {h.coste} créditos
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </label>
 
-                                            <p
-                                                id={`error-integrante-${indice}`}
-                                                className="error"
-                                            >
-                                                {errors.integrantes?.[indice]?.message}
-                                            </p>
-                                        </div>
-                                    ))}
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        cambiar(
+                                                            field.value.filter((_, i) => i !== indice),
+                                                        )
+                                                    }
+                                                >
+                                                    Retirar
+                                                </button>
 
-                                    <p className="error">
-                                        {errors.integrantes?.message}
-                                    </p>
+                                                <p
+                                                    id={`error-integrante-${indice}`}
+                                                    className="error"
+                                                >
+                                                    {errors.integrantes?.[indice]?.message}
+                                                </p>
+                                            </div>
+                                        ))}
 
-                                    <button
-                                        type="button"
-                                        disabled={field.value.length >= 4}
-                                        onClick={() => cambiar([...field.value, 0])}
-                                    >
-                                        Añadir integrante
-                                    </button>
-                                </>
-                            );
-                        }}
-                    />
+                                        <p className="error">
+                                            {errors.integrantes?.message}
+                                        </p>
+
+                                        <button
+                                            type="button"
+                                            disabled={field.value.length >= 4}
+                                            onClick={() => cambiar([...field.value, 0])}
+                                        >
+                                            Añadir integrante
+                                        </button>
+                                    </>
+                                );
+                            }}
+                        />
+                    )}
+
+                    {integrado && (
+                        <>
+                            <p role="status">{ids.length}/4 integrantes reclutados</p>
+                            <p className="error">{errors.integrantes?.message}</p>
+                        </>
+                    )}
 
                     <button type="submit">
                         {isSubmitting ? "Guardando..." : "Guardar equipo"}

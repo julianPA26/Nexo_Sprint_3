@@ -2,13 +2,15 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { EquipoProvider } from "./equipo";
 import { SesionProvider } from "./SesionContext";
+import { Cabecera } from "../components/Cabecera";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
+import { API } from "../lib/servicios";
 
 import "../../../packages/ui/tokens.css";
 import "./globals.css";
 import styles from "./layout.module.css";
 
-// Fuentes de NEXO
+// Fuentes del sistema de diseño
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--fuente-dm-sans",
@@ -31,40 +33,39 @@ export default function RootLayout({
       lang="es"
       className={`${dmSans.variable} ${spaceGrotesk.variable}`}
     >
-      <body>
-        {/* Navegación principal */}
-        <header className={styles.encabezado}>
-          <div className={styles.contenedor}>
-            <Link href="/" className={styles.marca}>
-              NEXO<span> / </span>
-            </Link>
-
-            <nav
-              className={styles.navegacion}
-              aria-label="Navegación principal"
-            >
-              <Link href="/catalogo">Catálogo</Link>
-              <Link href="/formacion">Formación</Link>
-              <Link href="/misiones">Misiones</Link>
-              <Link href="/equipos">Equipos</Link>
-              <Link href="/asignaciones">Asignaciones</Link>
-              <Link href="/acerca">Acerca de NEXO</Link>
-              <Link
-                href="/login/docente"
-                className="boton-primario"
-              >
-                Sesión
-              </Link>
-            </nav>
-          </div>
-        </header>
-
-        {/* Contextos de la aplicación */}
+      <body className={styles.cuerpo}>
         <SesionProvider>
           <EquipoProvider>
+            <Cabecera />
+
+            {/* Contenido de cada página */}
             <main className={styles.principal}>
               {children}
             </main>
+
+            {/* Pie de página */}
+            <footer className={styles.pie}>
+              <div className={styles.contenedorPie}>
+                <Link
+                  href="/"
+                  className={styles.marcaPie}
+                >
+                  NEXO
+                </Link>
+
+                <p>
+                  Reto 4 · Personajes originales
+                </p>
+
+                <a
+                  href={`${API.replace(/\/$/, "")}/catalogo`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Explorar API ↗
+                </a>
+              </div>
+            </footer>
           </EquipoProvider>
         </SesionProvider>
       </body>

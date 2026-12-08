@@ -1,0 +1,448 @@
+/* Cuartel de operaciones */
+.escenario {
+  background-image:
+    linear-gradient(to top, var(--color-fondo), transparent),
+    url("https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png");
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--color-borde);
+  min-height: 28rem;
+  padding: var(--espacio-5);
+}
+.encabezado {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  font-size: var(--texto-sm);
+}
+.plazas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--espacio-5);
+  align-items: end;
+  margin-block: var(--espacio-8);
+}
+.plaza {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espacio-2);
+  text-align: center;
+}
+.plaza p {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+.plaza small {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+.reclutar {
+  display: grid;
+  place-items: center;
+  width: var(--espacio-8);
+  height: var(--espacio-8);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-pildora);
+  background: var(--color-superficie);
+  color: var(--color-acento);
+  font-size: var(--texto-lg);
+  text-decoration: none;
+  transition: background var(--duracion-media) var(--curva-nexo);
+}
+.reclutar:hover {
+  background: var(--color-superficie-activa);
+}
+.plataforma {
+  width: 100%;
+  max-width: 14rem;
+  height: var(--espacio-7);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 50%;
+  background: var(--color-superficie-elevada);
+  opacity: 0.7;
+}
+.retrato {
+  width: 100%;
+  max-width: 12rem;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+}
+.cuerpoCompleto {
+  aspect-ratio: 3 / 4;
+}
+.retirar {
+  background: transparent;
+  color: var(--color-texto-peligro);
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--texto-sm);
+}
+.retirar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.mensaje {
+  text-align: center;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+/* Panel lateral de la sala de mando */
+.planificador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+  min-width: 0;
+  font-size: var(--texto-sm);
+}
+.planificador :where(h2, h3, p):not(:where(dialog *)) {
+  margin: 0;
+}
+.planificador h2:not(:where(dialog *)) {
+  font-size: var(--texto-lg);
+}
+.planificador h3:not(:where(dialog *)) {
+  font-size: var(--texto-base);
+}
+.planificador a:not(:where(dialog *)) {
+  text-decoration: none;
+}
+.secundario,
+.planificador small:not(:where(dialog *)) {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
+
+/* Cabecera y requisitos resumidos */
+.mision {
+  display: grid;
+  gap: var(--espacio-3);
+}
+.mision > p {
+  line-height: var(--altura-linea);
+}
+.requisitosEnlace {
+  justify-self: start;
+  background: transparent;
+  color: var(--color-acento);
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.requisitosResumen {
+  display: grid;
+  gap: var(--espacio-2);
+  background: var(--color-superficie-activa);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-3);
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+.datosMision {
+  display: flex;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-2);
+}
+.datosMision div {
+  display: grid;
+  gap: var(--espacio-1);
+}
+.datosMision small {
+  font-size: var(--texto-xs);
+}
+.datosMision strong {
+  font-size: var(--texto-sm);
+}
+
+/* Cuatro filas, como en la referencia */
+.formacionLista {
+  border-top: 1px solid var(--color-borde-fuerte);
+  padding-top: var(--espacio-5);
+}
+.contador {
+  color: var(--color-acento);
+  font-size: var(--texto-sm);
+  margin-left: var(--espacio-2);
+}
+.vaciar,
+.quitar {
+  background: transparent;
+  border: 0;
+  color: var(--color-texto-suave);
+  cursor: pointer;
+  font: inherit;
+  padding: var(--espacio-2);
+}
+.vaciar {
+  text-decoration: underline;
+}
+.vaciar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.quitar {
+  font-size: var(--texto-lg);
+  line-height: 1;
+}
+.quitar:hover {
+  color: var(--color-texto-peligro);
+}
+.integrantes {
+  display: grid;
+  margin-top: var(--espacio-2);
+}
+.integrante {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding-block: var(--espacio-3);
+  min-height: 4rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+.miniatura,
+.mas {
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: var(--radio-md);
+  display: grid;
+  place-items: center;
+}
+.miniatura {
+  background-color: var(--color-superficie-activa);
+  background-repeat: no-repeat;
+}
+.mas {
+  border: 1px dashed var(--color-borde-fuerte);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-lg);
+}
+.identidad {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.identidad a {
+  color: var(--color-texto);
+  font-weight: 700;
+}
+.identidad small {
+  font-size: var(--texto-xs);
+}
+.plazaVacia {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  width: 100%;
+  color: var(--color-texto-suave);
+}
+.plazaVacia:hover .mas {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
+/* Indicadores compactos */
+.metricas {
+  display: grid;
+  gap: var(--espacio-5);
+}
+.metrica {
+  display: grid;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+}
+.metrica strong {
+  font-size: 1.25rem;
+  color: var(--color-texto);
+}
+.barra {
+  display: block;
+  width: 100%;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+  background: var(--color-borde-fuerte);
+  accent-color: var(--color-acento);
+}
+.barra::-webkit-progress-bar {
+  background: var(--color-borde-fuerte);
+}
+.barra::-webkit-progress-value {
+  background: var(--color-acento);
+}
+.barra::-moz-progress-bar {
+  background: var(--color-acento);
+}
+.exceso {
+  accent-color: var(--color-peligro);
+}
+.exceso::-webkit-progress-value {
+  background: var(--color-peligro);
+}
+.exceso::-moz-progress-bar {
+  background: var(--color-peligro);
+}
+.validacion,
+.despliegue,
+.formulario {
+  border-top: 1px solid var(--color-borde);
+  padding-top: var(--espacio-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+.lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--espacio-2);
+}
+.lista li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+.lista li > span:first-child {
+  width: 0.75rem;
+  flex-shrink: 0;
+}
+.ok {
+  color: var(--color-acento);
+}
+.porCumplir {
+  color: var(--color-texto-suave);
+}
+.soloLectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Propuesta de ajuste, calculada en el cliente */
+.buscarAjuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  width: 100%;
+  text-align: left;
+}
+.propuesta {
+  display: grid;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie-activa);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+}
+.propuesta h3 {
+  font-size: var(--texto-base);
+  color: var(--color-acento);
+}
+.propuesta p {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  line-height: var(--altura-linea);
+}
+.cambios {
+  display: grid;
+}
+.cambios > div {
+  display: grid;
+  grid-template-columns: 2.7rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--espacio-2);
+  border-bottom: 1px solid var(--color-borde);
+  padding-block: var(--espacio-2);
+  font-size: var(--texto-xs);
+}
+.cambios small {
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+}
+.cambios strong {
+  overflow-wrap: anywhere;
+}
+.cambios span {
+  color: var(--color-texto-suave);
+}
+.propuesta .resultado {
+  color: var(--color-acento);
+}
+.propuesta button {
+  width: 100%;
+}
+.nota {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  line-height: var(--altura-linea);
+}
+
+.formulario label {
+  font-size: var(--texto-sm);
+}
+.formulario input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  font: inherit;
+}
+.formulario button,
+.formulario > a {
+  width: 100%;
+  text-align: center;
+}
+.formulario button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.error {
+  color: var(--color-texto-peligro);
+  font-size: var(--texto-sm);
+  overflow-wrap: anywhere;
+}
+.error:empty {
+  display: none;
+}
+.enlaces {
+  display: flex;
+  gap: var(--espacio-3);
+  flex-wrap: wrap;
+  font-size: var(--texto-sm);
+}
+.enlaces a {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+@media (max-width: 48rem) {
+  .plazas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

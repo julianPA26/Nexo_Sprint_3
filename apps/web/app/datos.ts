@@ -4,6 +4,7 @@ import {
   esquemaMision,
 } from "../../../packages/dominio/validaciones";
 import type { Heroe, Mision } from "../../../packages/dominio/tipos";
+import { crearCacheCatalogo } from "../lib/cacheCatalogo";
 
 import {
   API,
@@ -16,7 +17,7 @@ import { z } from "zod";
 const API_MISIONES = API;
 
 // Consultamos todos los héroes
-export async function obtenerHeroes() {
+async function cargarHeroes() {
   const primera = await obtenerPagina(1);
 
   const heroes = esquemaHeroe.array().parse(primera.results);
@@ -38,6 +39,7 @@ export async function obtenerHeroes() {
     heroes.push(...restantes);
   }
 
+  // Verificamos que no existan héroes duplicados
   const ids = new Set(heroes.map((h) => h.id));
 
   if (ids.size !== heroes.length) {
@@ -45,6 +47,19 @@ export async function obtenerHeroes() {
   }
 
   return heroes;
+}
+
+// Almacenamos el catálogo completo en caché
+const cacheHeroes = crearCacheCatalogo(cargarHeroes);
+
+// Recuperamos los héroes desde la caché
+export async function obtenerHeroes() {
+  return cacheHeroes.obtener();
+}
+
+// Permitimos actualizar el catálogo
+export function invalidarHeroes() {
+  cacheHeroes.invalidar();
 }
 
 // Consultamos el detalle de un héroe

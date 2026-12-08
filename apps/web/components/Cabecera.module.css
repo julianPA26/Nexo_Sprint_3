@@ -1,0 +1,167 @@
+.cabecera {
+  background: var(--color-fondo-profundo);
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.contenedor {
+  max-width: var(--ancho-maximo);
+  margin: auto;
+  padding: var(--espacio-5) var(--margen-pagina);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--espacio-5);
+}
+
+/* Marca NEXO */
+.marca {
+  display: flex;
+  flex-direction: column;
+  justify-self: start;
+  text-decoration: none;
+  color: var(--color-texto);
+}
+
+.marca span {
+  font-family: var(--fuente-titulo);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: var(--interletra-titulo);
+}
+
+.marca small {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+  color: var(--color-texto-suave);
+}
+
+/* Navegación principal */
+.navegacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espacio-6);
+  flex-wrap: wrap;
+}
+
+.navegacion a {
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+  text-decoration: none;
+  transition: color var(--duracion-rapida) var(--curva-nexo);
+}
+
+.navegacion a:hover,
+.navegacion .activo {
+  color: var(--color-acento);
+}
+
+/* Sala de mando */
+.mando {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.contador {
+  display: grid;
+  place-items: center;
+  width: var(--espacio-5);
+  height: var(--espacio-5);
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  border-radius: var(--radio-pildora);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+}
+
+/* Central de operaciones */
+.central {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--espacio-2);
+}
+
+.estado {
+  color: var(--color-acento);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  text-transform: uppercase;
+}
+
+/* Menú de gestión */
+.gestion {
+  position: relative;
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
+
+.gestion summary {
+  cursor: pointer;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--espacio-3));
+  z-index: 50;
+  width: min(15rem, 85vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  background: var(--color-superficie-elevada);
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-elevada);
+}
+
+.menu > a {
+  color: var(--color-texto-suave);
+  text-decoration: none;
+  font-size: var(--texto-sm);
+}
+
+.menu > a:hover {
+  color: var(--color-acento);
+}
+
+.sesion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding-top: var(--espacio-3);
+  border-top: 1px solid var(--color-borde);
+}
+
+.sesion a {
+  text-align: center;
+  text-decoration: none;
+}
+
+.sesion button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  grid-column: 1 / -1;
+  color: var(--color-texto-peligro);
+}
+
+/* Adaptación a pantallas pequeñas */
+@media (max-width: 48rem) {
+  .contenedor {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .navegacion {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: var(--espacio-4);
+  }
+}

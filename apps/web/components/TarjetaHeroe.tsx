@@ -1,81 +1,84 @@
+"use client";
+
+import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Heroe } from "../../../packages/dominio/tipos";
 import { EnlaceHeroe } from "./EnlaceHeroe";
+import { DialogoExpediente } from "./ExpedienteHeroe";
 import styles from "./TarjetaHeroe.module.css";
 
-export function TarjetaHeroe({
-    heroe,
-    seleccionada,
-    children,
-}: {
+export function TarjetaHeroe({ heroe, seleccionada, children }: {
     heroe: Heroe;
     seleccionada: boolean;
     children: ReactNode;
 }) {
-    // Estadísticas del héroe
+    const [abierto, setAbierto] = useState(false);
+    const origen = useRef<HTMLAnchorElement>(null);
     const estadisticas = {
         Fuerza: heroe.fuerza,
-        Inteligencia: heroe.inteligencia,
+        Intelecto: heroe.inteligencia,
         Velocidad: heroe.velocidad,
     };
+    const arte = heroe.arte;
+    const imagen = arte?.cuerpoCompleto ?? arte?.retrato;
+
+    function abrir(enlace: HTMLAnchorElement) {
+        origen.current = enlace;
+        setAbierto(true);
+    }
+
+    function cerrar() {
+        setAbierto(false);
+        origen.current?.focus();
+    }
 
     return (
-        <article
-            className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}
-        >
-            {/* Retrato del héroe */}
-            {heroe.arte && (
-                <div
-                    className={styles.retrato}
-                    role="img"
-                    aria-label={`Retrato de ${heroe.nombre}`}
-                    style={{
-                        backgroundImage: `url("${heroe.arte.retrato}")`,
-                        backgroundSize:
-                            heroe.arte.columnas * 100 +
-                            "% " +
-                            heroe.arte.filas * 100 +
-                            "%",
-                        backgroundPosition:
-                            (heroe.arte.columna /
-                                Math.max(1, heroe.arte.columnas - 1)) *
-                            100 +
-                            "% " +
-                            (heroe.arte.fila /
-                                Math.max(1, heroe.arte.filas - 1)) *
-                            100 +
-                            "%",
-                    }}
-                />
-            )}
-
-            {/* Información del héroe */}
-            <div className={styles.cuerpo}>
-                <p className={styles.rol}>{heroe.rol}</p>
-
-                <h3 className={styles.nombre}>
-                    <EnlaceHeroe heroe={heroe} />
-                </h3>
-
-                <p className={styles.coste}>
-                    {heroe.coste} créditos
-                </p>
-
-                {/* Mostramos las estadísticas */}
-                <div className={styles.estadisticas}>
-                    {Object.entries(estadisticas).map(([nombre, valor]) => (
-                        <div className={styles.estadistica} key={nombre}>
-                            <span>{nombre}</span>
-                            <strong>{valor}</strong>
+        <>
+            <article className={`${styles.tarjeta} ${seleccionada ? styles.seleccionada : ""}`}>
+                <div className={styles.escenario}>
+                    {arte && imagen && (
+                        <div
+                            className={`${styles.retrato} ${arte.cuerpoCompleto ? styles.cuerpoCompleto : ""}`}
+                            role="img"
+                            aria-label={`Imagen de ${heroe.nombre}`}
+                            style={{
+                                backgroundImage: `url("${imagen}")`,
+                                backgroundSize: `${arte.columnas * 100}% ${arte.filas * 100}%`,
+                                backgroundPosition: `${(arte.columna / Math.max(1, arte.columnas - 1)) * 100}% ${(arte.fila / Math.max(1, arte.filas - 1)) * 100}%`,
+                            }}
+                        />
+                    )}
+                    <span className={styles.rol}>{heroe.rol}</span>
+                    <span className={styles.indicacion} aria-hidden="true">
+                        {seleccionada ? "En tu equipo" : "Ver expediente ↗"}
+                    </span>
+                </div>
+                <div className={styles.cuerpo}>
+                    <p className={styles.poder}>{heroe.poder}</p>
+                    <div className={styles.identidad}>
+                        <h3 className={styles.nombre}>
+                            <EnlaceHeroe heroe={heroe} className={styles.enlace} onAbrir={abrir} />
+                        </h3>
+                        <div className={styles.coste}>
+                            <strong>{heroe.coste}</strong>
+                            <small>créditos</small>
                         </div>
-                    ))}
+                    </div>
+                    <div className={styles.estadisticas}>
+                        {Object.entries(estadisticas).map(([nombre, valor]) => (
+                            <div className={styles.estadistica} key={nombre}>
+                                <div className={styles.dato}>
+                                    <span>{nombre}</span><strong>{valor}</strong>
+                                </div>
+                                <progress className={styles.barra} aria-label={`${nombre} de ${heroe.nombre}`} value={valor} max={100} />
+                            </div>
+                        ))}
+                    </div>
+                    {/* El reclutamiento queda por encima del enlace extendido. */}
+                    <div className={styles.acciones}>{children}</div>
                 </div>
-
-                {/* Botón de reclutamiento */}
-                <div className={styles.acciones}>
-                    {children}
-                </div>
-            </div>
-        </article>
+            </article>
+            {abierto && <DialogoExpediente heroe={heroe} onCerrar={cerrar} />}
+        </>
     );
 }

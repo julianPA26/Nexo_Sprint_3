@@ -1,4 +1,8 @@
 .tarjeta {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
   border-radius: var(--radio-lg);
@@ -12,68 +16,175 @@
   box-shadow: var(--sombra-elevada);
 }
 
-.seleccionada {
+.seleccionada,
+.seleccionada:hover {
   background: var(--color-superficie-activa);
   border-color: var(--color-acento);
 }
 
-.cuerpo {
-  padding: var(--espacio-5);
+.escenario {
+  position: relative;
+  background: linear-gradient(
+    var(--color-superficie-elevada),
+    var(--color-fondo-profundo)
+  );
+}
+
+.retrato {
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+}
+.cuerpoCompleto {
+  aspect-ratio: 3 / 4;
 }
 
 .rol {
+  position: absolute;
+  top: var(--espacio-3);
+  left: var(--espacio-3);
+  background: var(--color-fondo-profundo);
   color: var(--color-texto-suave);
   font-size: var(--texto-xs);
-  letter-spacing: var(--interletra-etiqueta);
-  text-transform: uppercase;
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-sm);
 }
 
+.indicacion {
+  position: absolute;
+  bottom: var(--espacio-3);
+  left: var(--espacio-3);
+  color: var(--color-acento);
+  font-size: var(--texto-sm);
+}
+
+.cuerpo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: var(--espacio-5);
+}
+.poder {
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-sm);
+  margin: 0;
+}
+.identidad {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-2);
+}
 .nombre {
   color: var(--color-texto);
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
   font-weight: 500;
   margin: var(--espacio-1) 0 var(--espacio-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* Retrato del héroe */
-.retrato {
-  aspect-ratio: 1;
-  background-repeat: no-repeat;
+.enlace {
+  color: inherit;
+  text-decoration: none;
 }
-
-/* Coste del héroe */
-.coste {
+.enlace:hover {
   color: var(--color-acento);
-  font-weight: 700;
 }
 
-/* Estadísticas */
+/* El enlace ocupa toda la tarjeta sin envolver el botón de reclutamiento. */
+.enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  cursor: pointer;
+}
+
+.tarjeta:has(.enlace:focus-visible) {
+  outline: 2px solid var(--color-foco);
+  outline-offset: var(--espacio-1);
+}
+
+.coste {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+.coste strong {
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 500;
+}
+.coste small {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-suave);
+}
 .estadisticas {
   display: flex;
   flex-direction: column;
-  gap: var(--espacio-2);
+  gap: var(--espacio-3);
   margin-block: var(--espacio-4);
 }
-
 .estadistica {
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+.dato {
   display: flex;
   justify-content: space-between;
-  gap: var(--espacio-2);
-  color: var(--color-texto-suave);
-  font-size: var(--texto-sm);
 }
-
-.estadistica strong {
+.dato strong {
   color: var(--color-texto);
 }
+.barra {
+  display: block;
+  width: 100%;
+  height: var(--espacio-1);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-borde);
+  accent-color: var(--color-texto-suave);
+}
+.barra::-webkit-progress-bar {
+  background: var(--color-borde);
+}
+.barra::-webkit-progress-value {
+  background: var(--color-texto-suave);
+  border-radius: var(--radio-pildora);
+}
+.barra::-moz-progress-bar {
+  background: var(--color-texto-suave);
+}
 
-/* Botón de reclutamiento */
+/* Las acciones reciben los clics antes que el enlace extendido. */
+.acciones {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+}
 .acciones button {
   width: 100%;
 }
+.acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 
-/* Accesibilidad */
+/* Botón discreto para agentes sin reclutar, como en la referencia. */
+.tarjeta:not(.seleccionada) .acciones button:not(:disabled) {
+  background: transparent;
+  border: 1px solid var(--color-borde-fuerte);
+  color: var(--color-texto-suave);
+}
+.tarjeta:not(.seleccionada) .acciones button:not(:disabled):hover {
+  background: var(--color-superficie-activa);
+  color: var(--color-acento);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .tarjeta:hover {
     transform: none;

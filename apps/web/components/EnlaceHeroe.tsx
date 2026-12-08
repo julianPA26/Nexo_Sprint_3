@@ -1,6 +1,9 @@
-import React from "react";
+"use client";
 
-// Construimos la ruta del héroe y validamos su ID
+import Link from "next/link";
+import type { JSX } from "react";
+
+// Conservamos la ruta independiente y la validación del ID.
 export function rutaHeroe(id: number): string {
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error("ID inválido");
@@ -9,15 +12,30 @@ export function rutaHeroe(id: number): string {
     return `/heroes/${id}`;
 }
 
-// Mostramos un enlace hacia el detalle del héroe
 export function EnlaceHeroe({
     heroe,
+    className,
+    onAbrir,
 }: {
     heroe: { id: number; nombre: string };
-}): React.JSX.Element {
+    className?: string;
+    onAbrir?: (origen: HTMLAnchorElement) => void;
+}): JSX.Element {
     return (
-        <a href={rutaHeroe(heroe.id)}>
+        <Link
+            href={rutaHeroe(heroe.id)}
+            className={className}
+            aria-haspopup={onAbrir ? "dialog" : undefined}
+            aria-label={onAbrir ? `Ver expediente de ${heroe.nombre}` : undefined}
+            onClick={(e) => {
+                // Ctrl/cmd + clic conserva la navegación en otra pestaña.
+                if (!onAbrir || e.defaultPrevented || e.button !== 0 ||
+                    e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                e.preventDefault();
+                onAbrir(e.currentTarget);
+            }}
+        >
             {heroe.nombre}
-        </a>
+        </Link>
     );
 }
