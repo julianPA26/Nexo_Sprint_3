@@ -393,7 +393,12 @@ function GuardarFormacion({ token, ids, misionId, listo }: {
     }
 
     return (
-        <form className={styles.formulario} onSubmit={handleSubmit(guardar)}>
+        <form
+            className={styles.formulario}
+            onSubmit={(evento) => {
+                void handleSubmit(guardar)(evento);
+            }}
+        >
             <label htmlFor="nombre-equipo-integrado">Nombre del equipo</label>
             <input id="nombre-equipo-integrado" placeholder="Ej. Guardianes de NEXO"
                 {...register("nombre")} disabled={ocupado || !!pendiente}
