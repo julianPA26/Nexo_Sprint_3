@@ -1,0 +1,226 @@
+.dialogo {
+  width: min(52rem, calc(100% - var(--espacio-5)));
+  max-width: none;
+  max-height: 90dvh;
+  padding: 0;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-lg);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  box-shadow: var(--sombra-dialogo);
+  overflow: auto;
+  color-scheme: dark;
+}
+
+.dialogo::backdrop {
+  background: var(--color-fondo-profundo);
+  opacity: 0.86;
+}
+
+.expediente {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: var(--espacio-6);
+  background: var(--color-superficie);
+  border-radius: var(--radio-lg);
+  color: var(--color-texto);
+}
+
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-6);
+}
+
+.etiqueta {
+  margin: 0;
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+  color: var(--color-acento);
+  font-weight: 700;
+}
+
+.cerrar {
+  background: transparent;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: var(--radio-pildora);
+  color: var(--color-acento);
+  padding: var(--espacio-2) var(--espacio-4);
+  font: inherit;
+  font-size: var(--texto-sm);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cerrar:hover {
+  background: var(--color-superficie-activa);
+}
+
+.distribucion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--espacio-6);
+}
+
+.escenario {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  isolation: isolate;
+  background: radial-gradient(
+    ellipse at center,
+    var(--color-superficie-activa),
+    transparent 70%
+  );
+}
+
+.imagen {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 16rem;
+  aspect-ratio: 1;
+  background-repeat: no-repeat;
+}
+
+.cuerpoCompleto {
+  aspect-ratio: 3 / 4;
+}
+
+.plataforma {
+  width: 75%;
+  height: var(--espacio-5);
+  margin-top: calc(-1 * var(--espacio-5));
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 50%;
+}
+
+.codigo {
+  margin: var(--espacio-2) 0 0;
+  color: var(--color-texto-tenue);
+  font-size: var(--texto-xs);
+  letter-spacing: var(--interletra-etiqueta);
+}
+
+.informacion {
+  min-width: 0;
+}
+
+.informacion h2 {
+  margin: 0 0 var(--espacio-4);
+  font-size: var(--texto-titulo);
+}
+
+.descripcion {
+  color: var(--color-texto-suave);
+  line-height: var(--altura-linea);
+  margin-bottom: var(--espacio-5);
+}
+
+.datos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--espacio-3);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+  border-bottom: 1px solid var(--color-borde-fuerte);
+  padding-bottom: var(--espacio-4);
+}
+
+.poder {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.poder strong {
+  color: var(--color-acento);
+  background: var(--color-superficie-activa);
+  border-radius: var(--radio-sm);
+  padding: var(--espacio-2) var(--espacio-3);
+}
+
+.coste {
+  margin-left: auto;
+}
+
+.estadisticas {
+  display: grid;
+  gap: var(--espacio-4);
+  margin-block: var(--espacio-5);
+}
+
+.dato {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  margin-bottom: var(--espacio-2);
+}
+
+.dato strong {
+  color: var(--color-texto);
+  font-size: var(--texto-base);
+}
+
+.barra {
+  display: block;
+  width: 100%;
+  height: var(--espacio-1);
+  border: 0;
+  border-radius: var(--radio-pildora);
+  overflow: hidden;
+  appearance: none;
+  background: var(--color-borde);
+  accent-color: var(--color-acento);
+}
+
+.barra::-webkit-progress-bar {
+  background: var(--color-borde);
+}
+.barra::-webkit-progress-value {
+  background: var(--color-acento);
+  border-radius: var(--radio-pildora);
+}
+.barra::-moz-progress-bar {
+  background: var(--color-acento);
+  border-radius: var(--radio-pildora);
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--espacio-6);
+}
+
+.acciones button {
+  min-width: 10.5rem;
+}
+.acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 40rem) {
+  .expediente {
+    padding: var(--espacio-4);
+  }
+  .distribucion {
+    grid-template-columns: 1fr;
+    gap: var(--espacio-4);
+  }
+  .imagen {
+    max-width: 12rem;
+  }
+  .acciones button {
+    width: 100%;
+  }
+}

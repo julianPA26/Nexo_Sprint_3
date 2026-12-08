@@ -7,6 +7,7 @@ import { useSesion } from "../SesionContext";
 import { publicarMision } from "../../lib/misionesDocente";
 import type { Mision } from "../../../../packages/dominio/tipos";
 import type { Lugar } from "../datos";
+import { ListaMisiones } from "../../components/ListaMisiones";
 
 export function Misiones({
     misiones,
@@ -19,16 +20,18 @@ export function Misiones({
 
     return (
         <>
-            <h2>Misiones disponibles</h2>
-
+            {/* Información de la sesión */}
             {!sesion && (
-                <Link href="/login/docente">Iniciar sesión</Link>
+                <Link href="/login/docente" className="boton-primario">
+                    Iniciar sesión
+                </Link>
             )}
 
             {sesion?.usuario.rol === "operador" && (
                 <p>Solo los coordinadores pueden publicar misiones.</p>
             )}
 
+            {/* Formulario exclusivo para coordinadores */}
             {sesion?.usuario.rol === "coordinador" && (
                 <FormularioMision
                     key={sesion.token}
@@ -37,22 +40,8 @@ export function Misiones({
                 />
             )}
 
-            {misiones.length === 0 && (
-                <p>No hay misiones disponibles</p>
-            )}
-
-            {misiones.map((mision) => (
-                <article key={mision.id} className="ficha">
-                    <h3>
-                        <Link href={`/misiones/${mision.id}`}>
-                            {mision.nombre}
-                        </Link>
-                    </h3>
-                    <p>Presupuesto: {mision.presupuesto} créditos</p>
-                    <p>Potencia requerida: {mision.objetivo}</p>
-                    <p>Roles: {mision.rolesRequeridos.join(", ")}</p>
-                </article>
-            ))}
+            {/* Reutilizamos las tarjetas de la campaña */}
+            <ListaMisiones misiones={misiones} />
         </>
     );
 }
@@ -93,7 +82,6 @@ function FormularioMision({
             formulario.reset();
             setMensaje("Misión publicada correctamente");
 
-            // Consultamos nuevamente las misiones
             router.refresh();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Error desconocido");
@@ -107,7 +95,7 @@ function FormularioMision({
     }
 
     return (
-        <form onSubmit={guardar}>
+        <form onSubmit={guardar} className="superficie">
             <h3>Publicar misión</h3>
 
             {error && <p role="alert">{error}</p>}
@@ -163,7 +151,7 @@ function FormularioMision({
                     </label>
                 ))}
 
-                <button type="submit">
+                <button type="submit" className="boton-primario">
                     {ocupado ? "Publicando..." : "Publicar misión"}
                 </button>
             </fieldset>

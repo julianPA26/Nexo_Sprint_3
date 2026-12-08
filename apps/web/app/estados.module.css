@@ -1,0 +1,43 @@
+.cuadricula {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--espacio-5);
+}
+
+.esqueleto {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio-lg);
+  padding: var(--espacio-5);
+}
+
+.imagen,
+.linea,
+.lineaCorta {
+  background: var(--color-superficie-activa);
+  border-radius: var(--radio-md);
+}
+
+.imagen {
+  aspect-ratio: 3 / 2;
+}
+
+.linea {
+  height: var(--espacio-5);
+  margin-top: var(--espacio-4);
+}
+
+.lineaCorta {
+  width: 60%;
+  height: var(--espacio-3);
+  margin-top: var(--espacio-3);
+}
+
+.error {
+  text-align: center;
+  margin-block: var(--espacio-8);
+}
+
+.error h2 {
+  color: var(--color-texto-peligro);
+}
