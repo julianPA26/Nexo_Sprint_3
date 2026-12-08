@@ -1,10 +1,11 @@
 .seccion {
-  padding-block: var(--espacio-8);
+  padding-block: var(--espacio-7) var(--espacio-5);
 }
 
+/* Encabezado de las misiones */
 .encabezado {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--espacio-5);
@@ -12,12 +13,15 @@
 }
 
 .encabezado h2 {
-  margin: var(--espacio-3) 0;
+  font-size: var(--texto-titulo);
+  margin: var(--espacio-3) 0 0;
 }
 
 .encabezado > p {
-  color: var(--color-texto-suave);
+  color: var(--color-texto-tenue);
   font-size: var(--texto-sm);
+  line-height: 1.8;
+  margin: 0;
 }
 
 /* Cuadrícula de misiones */
@@ -27,41 +31,58 @@
   gap: var(--espacio-4);
 }
 
+/* Tarjeta */
 .tarjeta {
+  position: relative;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   background: var(--color-superficie);
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg);
+  border-radius: var(--radio-md);
   overflow: hidden;
-  transition: all var(--duracion-media) var(--curva-nexo);
-  position: relative;
+
+  transition:
+    background var(--duracion-media) var(--curva-nexo),
+    border-color var(--duracion-media) var(--curva-nexo),
+    transform var(--duracion-media) var(--curva-nexo),
+    box-shadow var(--duracion-media) var(--curva-nexo);
 }
 
 .tarjeta:hover {
   border-color: var(--color-acento);
   transform: translateY(-3px);
-  box-shadow: var(--sombra-elevada);
 }
 
-/* Imagen de la ciudad */
+.tarjeta:focus-within {
+  border-color: var(--color-acento);
+}
+
+/* Imagen superior */
 .escenario {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+
   aspect-ratio: 3 / 1;
+
   background-image: url("https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png");
+
   background-position: center 55%;
   background-size: cover;
   padding: var(--espacio-3);
 }
 
+/* Etiqueta de riesgo */
 .etiqueta {
   background: var(--color-fondo-profundo);
   color: var(--color-texto);
   font-size: var(--texto-xs);
-  padding: var(--espacio-2);
+  padding: var(--espacio-1) var(--espacio-2);
   border-radius: var(--radio-sm);
 }
 
-/* Contenido de la tarjeta */
+/* Contenido de cada misión */
 .cuerpo {
   display: flex;
   flex-direction: column;
@@ -74,34 +95,48 @@
   font-size: var(--texto-xs);
   letter-spacing: var(--interletra-etiqueta);
   text-transform: uppercase;
+  margin: 0;
+}
+
+.cuerpo h3 {
+  color: var(--color-texto);
+  font-family: var(--fuente-titulo);
+  font-size: var(--texto-lg);
+  font-weight: 500;
+  line-height: var(--altura-linea-titulo);
+
+  margin: var(--espacio-3) 0;
 }
 
 .descripcion {
   color: var(--color-texto-suave);
   font-size: var(--texto-sm);
-  margin: 0 0 var(--espacio-6);
+  line-height: 1.7;
+  min-height: 3rem;
+  margin: 0 0 var(--espacio-5);
   flex: 1;
 }
 
-/* Presupuesto, integrantes y potencia */
+/* Integrantes, presupuesto y potencia */
 .requisitos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--espacio-2);
   padding-block: var(--espacio-5);
   border-top: 1px solid var(--color-borde);
-  border-bottom: 1px solid var(--color-borde);
 }
 
 .requisitos div {
   display: flex;
   flex-direction: column;
+  gap: var(--espacio-1);
 }
 
 .requisitos strong {
   font-family: var(--fuente-titulo);
   font-size: var(--texto-lg);
   font-weight: 500;
+  line-height: 1.1;
 }
 
 .requisitos small {
@@ -115,38 +150,56 @@
   align-items: center;
   flex-wrap: wrap;
   gap: var(--espacio-2);
-  margin-block: var(--espacio-5);
+  margin-block: var(--espacio-3) var(--espacio-5);
 }
 
 .roles small {
+  font-size: var(--texto-xs);
   color: var(--color-texto-tenue);
 }
 
 .roles span {
   background: var(--color-superficie-activa);
-  color: var(--color-texto);
+  color: var(--color-texto-suave);
   padding: var(--espacio-1) var(--espacio-2);
   border-radius: var(--radio-sm);
   font-size: var(--texto-xs);
+  font-weight: 600;
 }
 
-/* Enlace al detalle */
+/* Botón que abre el briefing */
 .enlace {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: var(--espacio-2);
+
   margin-top: auto;
+  padding: 0;
+  background: transparent;
+  border: 0;
+
   color: var(--color-acento);
-  text-decoration: none;
+  font-family: var(--fuente-texto);
   font-size: var(--texto-sm);
   font-weight: 700;
+  text-align: left;
+  cursor: pointer;
 }
 
 .enlace:hover {
   color: var(--color-acento-hover);
 }
 
-/* Adaptación a diferentes pantallas */
+/* Toda la tarjeta permanece clicable */
+.enlace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+/* Pantallas pequeñas */
 @media (max-width: 64rem) {
   .misiones {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -157,24 +210,32 @@
   .misiones {
     grid-template-columns: 1fr;
   }
+
+  .encabezado {
+    align-items: flex-start;
+  }
 }
 
+/* Accesibilidad */
 @media (prefers-reduced-motion: reduce) {
   .tarjeta:hover {
     transform: none;
   }
 }
-.enlace {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
+/* Misión que estamos preparando */
+.activa,
+.activa:hover {
+  border-color: var(--color-acento);
+  background: var(--color-superficie-activa);
 }
-/* Extiende el área clicable a toda la tarjeta */
-.enlace::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  cursor: pointer;
+
+/* Etiqueta de misión seleccionada */
+.planificacion {
+  margin-left: auto;
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  font-size: var(--texto-xs);
+  font-weight: 600;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-radius: var(--radio-sm);
 }

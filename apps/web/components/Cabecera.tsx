@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSesion } from "../app/SesionContext";
@@ -9,20 +9,12 @@ import styles from "./Cabecera.module.css";
 
 export function Cabecera() {
     const { sesion, ocupado, error, salir } = useSesion();
-    const { ids } = useEquipo();
+    const { ids, misionActiva } = useEquipo();
 
     const ruta = usePathname();
     const menu = useRef<HTMLDetailsElement>(null);
 
-    // Recordamos la última misión visitada
-    const [ultimaMision, setUltimaMision] = useState("/formacion/1");
-
-    const enMision = /^\/formacion\/\d+$/.test(ruta);
     const enSala = ruta.startsWith("/formacion");
-
-    if (enMision && ultimaMision !== ruta) {
-        setUltimaMision(ruta);
-    }
 
     // Conservamos las rutas de gestión
     const enlaces = [
@@ -63,7 +55,7 @@ export function Cabecera() {
                     </Link>
 
                     <Link
-                        href={enMision ? ruta : ultimaMision}
+                        href={`/formacion/${misionActiva}`}
                         className={`tema-formacion ${styles.mando} ${enSala ? styles.activo : ""
                             }`}
                         aria-current={enSala ? "page" : undefined}

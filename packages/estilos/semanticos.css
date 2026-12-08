@@ -1,5 +1,8 @@
 /* Tokens semánticos: definen el uso de cada color */
 :root {
+  --color-tarjeta-agente: var(--pino-tarjeta);
+  --color-tarjeta-agente-activa: var(--pino-tarjeta-activa);
+  --color-estadistica: var(--salvia-estadistica);
   --color-fondo: var(--nexo-tinta-900);
   --color-fondo-profundo: var(--nexo-tinta-950);
 

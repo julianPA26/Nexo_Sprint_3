@@ -1,12 +1,15 @@
+"use client"
 import { BriefingMision } from "./BriefingMision";
 import type { Mision } from "../../../packages/dominio/tipos";
 import styles from "./ListaMisiones.module.css";
+import { useEquipo } from "../app/equipo";
 
 export function ListaMisiones({
     misiones,
 }: {
     misiones: Mision[];
 }) {
+    const { misionActiva } = useEquipo();
     return (
         <section id="misiones" className={styles.seccion}>
             <header className={styles.encabezado}>
@@ -28,13 +31,24 @@ export function ListaMisiones({
 
             <div className={styles.misiones}>
                 {misiones.map((mision) => (
-                    <article key={mision.id} className={styles.tarjeta}>
+                    <article
+                        key={mision.id}
+                        className={`${styles.tarjeta} ${misionActiva === mision.id ? styles.activa : ""
+                            }`}
+                    >
 
                         {/* Riesgo obtenido de la API */}
                         <div className={styles.escenario}>
                             {mision.riesgo && (
                                 <span className={styles.etiqueta}>
                                     Riesgo {mision.riesgo.toLowerCase()}
+                                </span>
+                            )}
+
+                            {/* Indicamos cuál misión estamos preparando */}
+                            {misionActiva === mision.id && (
+                                <span className={styles.planificacion}>
+                                    En planificación
                                 </span>
                             )}
                         </div>

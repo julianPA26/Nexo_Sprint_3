@@ -1,37 +1,101 @@
 /* Cuartel de operaciones */
 .escenario {
-  background-image:
-    linear-gradient(to top, var(--color-fondo), transparent),
-    url("https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png");
-  background-size: cover;
-  background-position: center;
-  border: 1px solid var(--color-borde);
-  min-height: 28rem;
-  padding: var(--espacio-5);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 34rem;
+  padding: var(--espacio-5) var(--espacio-6);
+  background: var(--color-fondo-profundo);
+  border-block: 1px solid var(--color-borde);
+}
+
+/* La imagen se desplaza independientemente de las plazas. */
+.fondoCuartel {
+  position: absolute;
+  inset: -2rem;
+  z-index: -2;
+  background: url("https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png")
+    center 55% / cover no-repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+.nieblaCuartel {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-fondo-profundo) 40%, transparent),
+    color-mix(in srgb, var(--color-fondo-profundo) 20%, transparent) 45%,
+    var(--color-fondo-profundo)
+  );
 }
 .encabezado {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--espacio-3);
-  font-size: var(--texto-sm);
+  color: var(--color-acento-hover);
+  font-size: var(--texto-xs);
+  letter-spacing: 0.12em;
+}
+.encabezado p {
+  margin: 0;
 }
 .plazas {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--espacio-5);
   align-items: end;
-  margin-block: var(--espacio-8);
+  gap: var(--espacio-4);
+  width: min(100%, 68rem);
+  margin: var(--espacio-3) auto 0;
+  flex: 1;
 }
 .plaza {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 21rem;
+  min-width: 0;
+  text-align: center;
+}
+.plataforma {
+  position: absolute;
+  bottom: 2rem;
+  width: 95%;
+  max-width: 14rem;
+  height: 2.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-acento) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-superficie) 65%, transparent);
+  pointer-events: none;
+}
+.unidad,
+.unidadVacia {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--espacio-2);
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--color-texto);
+  font: inherit;
   text-align: center;
+  text-decoration: none;
+  cursor: pointer;
 }
-.plaza p {
-  margin: 0;
+.unidadVacia {
+  padding-bottom: 3.5rem;
+  color: var(--color-texto-suave);
   font-size: var(--texto-sm);
 }
 .plaza small {
@@ -41,53 +105,68 @@
 .reclutar {
   display: grid;
   place-items: center;
-  width: var(--espacio-8);
-  height: var(--espacio-8);
-  border: 1px solid var(--color-acento);
+  width: 3.75rem;
+  height: 3.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-acento) 65%, transparent);
   border-radius: var(--radio-pildora);
-  background: var(--color-superficie);
-  color: var(--color-acento);
+  background: color-mix(in srgb, var(--color-superficie) 55%, transparent);
+  color: var(--color-acento-hover);
   font-size: var(--texto-lg);
-  text-decoration: none;
   transition: background var(--duracion-media) var(--curva-nexo);
 }
-.reclutar:hover {
+.unidadVacia:hover .reclutar {
   background: var(--color-superficie-activa);
 }
-.plataforma {
-  width: 100%;
-  max-width: 14rem;
-  height: var(--espacio-7);
-  border: 1px solid var(--color-borde-fuerte);
-  border-radius: 50%;
-  background: var(--color-superficie-elevada);
-  opacity: 0.7;
-}
 .retrato {
-  width: 100%;
-  max-width: 12rem;
+  width: min(100%, 13.5rem);
   aspect-ratio: 1;
   background-repeat: no-repeat;
+  transition: filter var(--duracion-media) var(--curva-nexo);
 }
 .cuerpoCompleto {
   aspect-ratio: 3 / 4;
 }
-.retirar {
-  background: transparent;
-  color: var(--color-texto-peligro);
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  font-size: var(--texto-sm);
+.unidad:hover .retrato,
+.unidad:focus-visible .retrato {
+  filter: drop-shadow(
+    0 0 8px color-mix(in srgb, var(--color-acento-hover) 55%, transparent)
+  );
 }
-.retirar:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.nombreUnidad {
+  display: grid;
+  gap: var(--espacio-1);
+  min-height: 2.6rem;
+  line-height: 1.3;
+  font-size: var(--texto-sm);
+  color: var(--color-acento-hover);
 }
 .mensaje {
+  position: relative;
+  margin: var(--espacio-4) 0 0;
   text-align: center;
   color: var(--color-texto-suave);
-  font-size: var(--texto-sm);
+  font-size: var(--texto-xs);
+}
+
+@media (max-width: 48rem) {
+  .escenario {
+    padding: var(--espacio-4);
+  }
+  .plazas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .plaza {
+    min-height: 16rem;
+  }
+  .retrato {
+    width: min(100%, 10rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fondoCuartel {
+    transform: none !important;
+    will-change: auto;
+  }
 }
 
 /* Panel lateral de la sala de mando */
@@ -441,8 +520,138 @@
   color: var(--color-acento);
   text-decoration: underline;
 }
-@media (max-width: 48rem) {
-  .plazas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+/* Notificación flotante del escuadrón */
+.avisoFlotante {
+  position: fixed;
+  bottom: var(--espacio-5);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-5);
+
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+
+  padding: var(--espacio-4) var(--espacio-5);
+
+  background: var(--color-superficie-activa);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-lg);
+  box-shadow: var(--sombra-elevada);
+
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+
+  animation: aparecerAviso 250ms var(--curva-nexo);
+}
+
+.avisoFlotante button {
+  background: transparent;
+  border: 0;
+  color: var(--color-acento);
+  cursor: pointer;
+  font-size: var(--texto-lg);
+}
+
+@keyframes aparecerAviso {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
   }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avisoFlotante {
+    animation: none;
+  }
+}
+
+/* Encabezado del planificador */
+.cabeceraPlanificador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-2);
+}
+
+.cabeceraPlanificador > span:first-child {
+  font-size: var(--texto-xs);
+  color: var(--color-texto-tenue);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Estado de la misión */
+.estadoMision {
+  font-size: var(--texto-xs);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio-pildora);
+}
+
+.estadoPendiente {
+  background: color-mix(in srgb, var(--color-acento) 15%, transparent);
+  color: var(--color-acento-hover);
+}
+
+.estadoListo {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+}
+
+/* Título de la misión */
+.planificador .mision > h2 {
+  font-size: 1.75rem;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.mision {
+  gap: var(--espacio-4);
+}
+
+/* Requisitos de la misión */
+.requisitosResumen {
+  padding: var(--espacio-4);
+}
+
+/* Condiciones pendientes */
+.porCumplir {
+  color: color-mix(
+    in srgb,
+    var(--color-texto-suave) 60%,
+    var(--color-texto-peligro)
+  );
+}
+
+/* Título de la propuesta */
+.planificador .propuesta h3 {
+  font-size: 1.25rem;
+  color: var(--color-acento-hover);
+}
+
+/* Relleno animado de las métricas */
+.rellenoMetrica {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-acento);
+  border-radius: var(--radio-pildora);
+  transform-origin: left center;
+}
+
+/* Presupuesto excedido */
+.exceso .rellenoMetrica {
+  background: var(--color-peligro);
 }

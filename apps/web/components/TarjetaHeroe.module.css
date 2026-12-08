@@ -3,9 +3,9 @@
   isolation: isolate;
   display: flex;
   flex-direction: column;
-  background: var(--color-superficie);
+  background: var(--color-tarjeta-agente);
   border: 1px solid var(--color-borde);
-  border-radius: var(--radio-lg);
+  border-radius: var(--radio-md);
   overflow: hidden;
   transition: all var(--duracion-media) var(--curva-nexo);
 }
@@ -18,8 +18,20 @@
 
 .seleccionada,
 .seleccionada:hover {
-  background: var(--color-superficie-activa);
+  background: var(--color-tarjeta-agente-activa);
   border-color: var(--color-acento);
+  box-shadow: none;
+  transform: translateY(-5px);
+}
+
+.seleccionada .acciones button {
+  background: var(--color-acento);
+  color: var(--color-sobre-acento);
+  border: 1px solid var(--color-acento-hover);
+}
+
+.seleccionada .acciones button:hover {
+  background: var(--color-acento-hover);
 }
 
 .escenario {
@@ -33,6 +45,12 @@
 .retrato {
   aspect-ratio: 1;
   background-repeat: no-repeat;
+
+  transition: transform 350ms var(--curva-nexo);
+}
+/* Movimiento del personaje seleccionado */
+.seleccionada .retrato {
+  transform: translateY(-4px) scale(0.96);
 }
 .cuerpoCompleto {
   aspect-ratio: 3 / 4;
@@ -141,23 +159,27 @@
 .barra {
   display: block;
   width: 100%;
-  height: var(--espacio-1);
+  height: 5px;
   border: 0;
   border-radius: var(--radio-pildora);
   overflow: hidden;
   appearance: none;
   background: var(--color-borde);
-  accent-color: var(--color-texto-suave);
+  accent-color: var(--color-estadistica);
 }
+
 .barra::-webkit-progress-bar {
   background: var(--color-borde);
 }
+
 .barra::-webkit-progress-value {
-  background: var(--color-texto-suave);
+  background: var(--color-estadistica);
   border-radius: var(--radio-pildora);
 }
+
 .barra::-moz-progress-bar {
-  background: var(--color-texto-suave);
+  background: var(--color-estadistica);
+  border-radius: var(--radio-pildora);
 }
 
 /* Las acciones reciben los clics antes que el enlace extendido. */
@@ -178,15 +200,23 @@
 .tarjeta:not(.seleccionada) .acciones button:not(:disabled) {
   background: transparent;
   border: 1px solid var(--color-borde-fuerte);
-  color: var(--color-texto-suave);
+  color: var(--color-texto);
 }
+
 .tarjeta:not(.seleccionada) .acciones button:not(:disabled):hover {
-  background: var(--color-superficie-activa);
-  color: var(--color-acento);
+  background: color-mix(
+    in srgb,
+    var(--color-superficie-activa) 75%,
+    var(--color-borde-fuerte)
+  );
+  color: var(--color-texto);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tarjeta:hover {
+  .tarjeta:hover,
+  .seleccionada,
+  .seleccionada:hover,
+  .seleccionada .retrato {
     transform: none;
   }
 }

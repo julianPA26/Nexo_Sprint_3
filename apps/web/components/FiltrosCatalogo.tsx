@@ -195,7 +195,7 @@ export function FiltrosCatalogo({
             </div>
 
             {visibles.length === 0 && (
-                <p role="status">No se encontraron héroes.</p>
+                <p role="status">No hay agentes con esos filtros. Prueba otro nombre o especialidad.</p>
             )}
 
             {/* Tarjetas de los héroes */}
