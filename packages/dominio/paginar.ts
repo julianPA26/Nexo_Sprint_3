@@ -16,6 +16,7 @@ export async function cargarPaginas<T>(
   url: string,
   signal?: AbortSignal,
   validar?: (dato: unknown) => T,
+  headers?: HeadersInit,
 ): Promise<T[]> {
   const resultado: T[] = [];
 
@@ -42,8 +43,9 @@ export async function cargarPaginas<T>(
 
     visitadas.add(actual.href);
 
-    // Consultamos y validamos la página
-    const datos = await cargarJSON<unknown>(actual.href, signal);
+    // Consultamos la página enviando los encabezados
+    const datos = await cargarJSON<unknown>(actual.href, signal, headers);
+
     const pagina = esquemaPagina.parse(datos);
 
     signal?.throwIfAborted();

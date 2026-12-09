@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useSesion } from "../SesionContext";
 import { publicarMision } from "../../lib/misionesDocente";
+import { API } from "../../lib/servicios";
 import type { Mision } from "../../../../packages/dominio/tipos";
 import type { Lugar } from "../datos";
 import { ListaMisiones } from "../../components/ListaMisiones";
@@ -60,11 +61,48 @@ function FormularioMision({
     const [mensaje, setMensaje] = useState("");
     const [ocupado, setOcupado] = useState(false);
 
+    // Consulta temporal para comprobar las misiones del coordinador
+    useEffect(() => {
+        const controlador = new AbortController();
+
+        fetch(`${API}/misiones`, {
+            headers: {
+                Authorization: `Bearer ${token}`,
+            },
+            cache: "no-store",
+            signal: controlador.signal,
+        })
+            .then((respuesta) => {
+                if (!respuesta.ok) {
+                    throw new Error(`HTTP ${respuesta.status}`);
+                }
+
+                return respuesta.json();
+            })
+            .then((datos) => {
+                console.log("Misiones autenticadas:", datos);
+            })
+            .catch((error) => {
+                if (!controlador.signal.aborted) {
+                    console.error("Error consultando misiones:", error);
+                }
+            });
+
+        return () => controlador.abort();
+    }, [token]);
+
     async function guardar(evento: FormEvent<HTMLFormElement>) {
         evento.preventDefault();
 
         const formulario = evento.currentTarget;
         const datos = new FormData(formulario);
+        console.log("Prueba 1:", {
+            nombre: String(datos.get("nombre")).trim(),
+            lugarId: Number(datos.get("lugarId")),
+            presupuesto: Number(datos.get("presupuesto")),
+            objetivo: Number(datos.get("objetivo")),
+            rolesRequeridos: [...new Set(datos.getAll("roles").map(String))]
+        });
 
         setError("");
         setMensaje("");
@@ -104,7 +142,12 @@ function FormularioMision({
             <fieldset disabled={ocupado}>
                 <label>
                     Nombre
-                    <input name="nombre" minLength={3} maxLength={60} required />
+                    <input
+                        name="nombre"
+                        minLength={3}
+                        maxLength={60}
+                        required
+                    />
                 </label>
 
                 <label>
@@ -146,7 +189,11 @@ function FormularioMision({
 
                 {["Vanguardia", "Control", "Soporte"].map((rol) => (
                     <label key={rol}>
-                        <input type="checkbox" name="roles" value={rol} />
+                        <input
+                            type="checkbox"
+                            name="roles"
+                            value={rol}
+                        />
                         {rol}
                     </label>
                 ))}
